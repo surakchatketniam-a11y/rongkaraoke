@@ -21,10 +21,10 @@ export class YouTube {
     return body;
   }
 
-  /** รหัสวิดีโอทั้งหมดที่ช่องลงไว้ */
-  async uploads(handle) {
-    const channel = (await this.#get('channels', { part: 'contentDetails', forHandle: handle })).items?.[0];
-    if (!channel) throw new Error(`ไม่พบช่อง ${handle}`);
+  /** รหัสวิดีโอทั้งหมดที่ช่องลงไว้ name เป็น @ชื่อช่อง หรือรหัสช่อง UC... */
+  async uploads(name) {
+    const channel = (await this.#get('channels', { part: 'contentDetails', [name.startsWith('@') ? 'forHandle' : 'id']: name })).items?.[0];
+    if (!channel) throw new Error(`ไม่พบช่อง ${name}`);
     const ids = [];
     let pageToken;
     do {

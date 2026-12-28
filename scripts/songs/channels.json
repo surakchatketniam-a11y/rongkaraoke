@@ -1,9 +1,20 @@
 [
-  { "handle": "@gmmkaraoke", "limit": 1200 },
-  { "handle": "@Rose_Media", "limit": 500 },
-  { "handle": "@rskaraoke8145", "limit": 400 },
-  { "handle": "@rsiammusic", "limit": 200, "category": "lukthung" },
-  { "handle": "@MuzikMoveKaraoke", "limit": 300 },
-  { "handle": "@AtomicKaraoke", "limit": 250, "only": "inter" },
-  { "handle": "@MusisiKaraoke", "limit": 250, "only": "inter" }
+  { "name": "GMM Karaoke", "channel": "@gmmkaraoke", "limit": 2500 },
+  { "name": "Rose Media", "channel": "@Rose_Media", "limit": 900 },
+  { "name": "RS Karaoke", "channel": "@rskaraoke8145", "limit": 500 },
+  { "name": "อาร์สยาม", "channel": "@rsiammusic", "limit": 300, "category": "lukthung" },
+  { "name": "Muzik Move", "channel": "@MuzikMoveKaraoke", "limit": 300 },
+  { "name": "Smallroom", "channel": "UCwgNL4LqRPeDlrNVNClIfmA", "limit": 100, "artistFirst": true, "category": "pop" },
+  { "name": "PiXXiE", "channel": "UC0yQ9AFdAp-18aEJWtXFY0Q", "limit": 30, "artistFirst": true, "known": true },
+  { "name": "Sure Karaoke", "channel": "UCL8S9ONDLDRqz7s0wljA5Ug", "limit": 150, "known": true },
+  { "name": "Sure Entertainment", "channel": "UCaUDsh66l8LOXZiEKiLTlJQ", "limit": 100, "known": true },
+  { "name": "MIDI Karaoke", "channel": "UCVJx0y0ziWYU38FyAr25k5Q", "limit": 400, "known": true },
+  { "name": "MIDI Karaoke 2", "channel": "UC7r-1DPtMQ7L4-4AgWThwgg", "limit": 150, "known": true },
+  { "name": "Music&Journey", "channel": "UC4zygV-nR5skrgnd_PxS14Q", "limit": 400, "known": true },
+  { "name": "เพื่อชีวิต คาราโอเกะ", "channel": "UC8aMhpAyG3CRUqwPQjsZ5Og", "limit": 150, "known": true },
+  { "name": "Popnice Studio", "channel": "UCUbWp83XbHkv0ZBcITLA6FA", "limit": 100, "known": true },
+  { "name": "KaraROCK", "channel": "UCZLlOzK28vJDJisnV_8TmVg", "limit": 150, "known": true },
+  { "name": "ATW Cover", "channel": "UCB3iHAwVNqRlvuo8d3L0vCQ", "limit": 200, "known": true },
+  { "name": "Atomic Karaoke", "channel": "@AtomicKaraoke", "limit": 250, "only": "inter" },
+  { "name": "Musisi Karaoke", "channel": "@MusisiKaraoke", "limit": 250, "only": "inter" }
 ]

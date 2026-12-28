@@ -28,6 +28,17 @@ test('แยกชื่อเพลงและศิลปินจากช�
   }
 });
 
+test('แยกชื่อคลิปที่เขียนศิลปินก่อน หรือไม่มีขีดคั่น', () => {
+  assert.deepEqual(parseTitle('POLYCAT - อาวรณ์ | I Want You [Karaoke]', { artistFirst: true }), { title: 'อาวรณ์', artist: 'POLYCAT' });
+  const artists = ['พุ่มพวง ดวงจันทร์', 'ดวงจันทร์', 'โมเดิร์นด็อก'];
+  assert.deepEqual(parseTitle('♬โลกของผึ้ง  พุ่มพวง ดวงจันทร์ #karaoke #คาราโอเกะ', { artists }), { title: 'โลกของผึ้ง', artist: 'พุ่มพวง ดวงจันทร์' });
+  assert.deepEqual(parseTitle('บุษบา คาราโอเกะ ( โมเดิร์นด็อก )', { artists }), { title: 'บุษบา', artist: 'โมเดิร์นด็อก' });
+  assert.deepEqual(parseTitle('ขาดเงินnew - ยอดรัก สลักใจ #คาราโอเกะ'), { title: 'ขาดเงิน', artist: 'ยอดรัก สลักใจ' });
+  assert.deepEqual(parseTitle('จูบแล้วลา - ฝน ธนสุนทร OFFICIAL KARAOKE]'), { title: 'จูบแล้วลา', artist: 'ฝน ธนสุนทร' });
+  assert.equal(parseTitle('โลกของผึ้ง ใครไม่รู้ #คาราโอเกะ', { artists }), null);
+  assert.equal(parseTitle('บ่อิน - ก้อง ห้วยไร่ | คีย์ผู้หญิง | คาราโอเกะ'), null);
+});
+
 test('จัดหมวดจากศิลปิน ชื่อสั้นต้องตรงทั้งชื่อ', () => {
   assert.deepEqual(categoriesOf('LOSO', categories), ['rock']);
   assert.deepEqual(categoriesOf('โดม จารุวัฒน์ feat.แก้ม วิชญาณี', categories), ['pop']);
@@ -91,7 +102,7 @@ test('สร้างคลัง: คัดคลิปที่เล่นไ
     video('abroad', 'คาราโอเกะ ค - LOSO', 9e6, { contentDetails: { regionRestriction: { allowed: ['JP'] } } }),
     video('long', 'คาราโอเกะ ง - LOSO', 9e6, { contentDetails: { duration: 'PT1H2M' } }),
   ]);
-  const { library } = await buildLibrary({ youtube, channels: [{ handle: '@x', limit: 100 }], categories });
+  const { library } = await buildLibrary({ youtube, channels: [{ name: 'x', channel: '@x', limit: 100 }], categories });
   assert.equal(library.songs.length, 100);
   assert.equal(library.songs[0].videoId, 'dupTop');
   const ids = library.songs.map((song) => song.videoId);
@@ -106,9 +117,17 @@ test('ช่องที่กำหนด only เก็บเฉพาะศ�
   const { youtube } = fakeYouTube([
     video('en', 'DESPERADO - Eagles (HD Karaoke)', 1), video('ph', 'ANAK - Freddie Aguilar (HD Karaoke)', 9),
   ]);
-  const { library } = await buildLibrary({ youtube, channels: [{ handle: '@x', limit: 9, only: 'inter' }], categories });
+  const { library } = await buildLibrary({ youtube, channels: [{ name: 'x', channel: '@x', limit: 9, only: 'inter' }], categories });
   assert.deepEqual(library.songs.map((song) => song.videoId), ['en']);
   assert.deepEqual(library.songs[0].categories, ['inter']);
+});
+
+test('ช่องที่ทำดนตรีเองไม่เพิ่มเพลงที่มีแล้ว แม้สะกดศิลปินต่างกัน', async () => {
+  const { youtube } = fakeYouTube([
+    video('a', 'ปะการัง - วงซูซู | คาราโอเกะ', 9), video('b', 'ปะการัง - ซูซู | คาราโอเกะ', 5), video('c', 'ปะการัง - คาราบาว | คาราโอเกะ', 1),
+  ]);
+  const { library } = await buildLibrary({ youtube, channels: [{ name: 'x', channel: '@x', limit: 9, known: true }], categories });
+  assert.deepEqual(library.songs.map((song) => song.videoId), ['a', 'c']);
 });
 
 test('คีย์ผิดหรือโควตาหมดต้องหยุด', async () => {

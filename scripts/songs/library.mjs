@@ -31,36 +31,44 @@ export function categoriesOf(artist, categories) {
 
 /** คืน { library, report } */
 export async function buildLibrary({ youtube, channels, categories, now = new Date(), log = () => {} }) {
-  const picked = new Map();
+  const songsPicked = [];
+  const singers = new Map(); // ชื่อเพลง -> ศิลปินที่มีแล้ว
   const report = [];
-  for (const { handle, limit, category, only } of channels) {
-    log(`กำลังดึง ${handle}`);
-    const videos = await youtube.videos(await youtube.uploads(handle));
+  const artists = categories.flatMap((group) => group.artists);
+  for (const { name, channel, limit, category, only, known, artistFirst } of channels) {
+    log(`กำลังดึง ${name}`);
+    const videos = await youtube.videos(await youtube.uploads(channel));
     const songs = videos.filter(playable)
-      .map((video) => ({ video, song: parseTitle(video.snippet.title) }))
+      .map((video) => ({ video, song: parseTitle(video.snippet.title, { artistFirst, artists: known ? artists : [] }) }))
       .filter(({ song }) => song)
-      // ช่องที่มีเพลงภาษาอื่นปน เก็บเฉพาะศิลปินในหมวดที่กำหนด
-      .filter(({ song }) => !only || categoriesOf(song.artist, categories).includes(only))
+      // ช่องที่มีเพลงภาษาอื่นปน only เก็บเฉพาะศิลปินในหมวดนั้น known เก็บเฉพาะศิลปินที่มีหมวด
+      .filter(({ song }) => {
+        const found = only || known ? categoriesOf(song.artist, categories) : [];
+        return only ? found.includes(only) : !known || found.length > 0;
+      })
       .sort((a, b) => Number(b.video.statistics.viewCount ?? 0) - Number(a.video.statistics.viewCount ?? 0));
     let added = 0;
     for (const { video, song } of songs) {
       if (added >= limit) break;
-      const same = `${normalize(song.title)}|${normalize(song.artist)}`;
-      if (picked.has(same)) continue;
+      const title = normalize(song.title);
+      const singer = normalize(song.artist);
+      const taken = singers.get(title) ?? [];
+      // ช่องที่ไม่ใช่ของค่ายสะกดชื่อศิลปินต่างกันบ่อย จึงเทียบแบบเป็นส่วนหนึ่งของกันด้วย
+      if (taken.some((name) => name === singer || (known && (name.includes(singer) || singer.includes(name))))) continue;
+      singers.set(title, [...taken, singer]);
       const found = only ? [only] : categoriesOf(song.artist, categories);
       if (!found.length && category) found.push(category);
-      picked.set(same, { videoId: video.id, ...song, categories: found });
+      songsPicked.push({ videoId: video.id, ...song, categories: found });
       added += 1;
     }
-    report.push({ handle, videos: videos.length, songs: songs.length, added });
+    report.push({ name, videos: videos.length, songs: songs.length, added });
   }
-  const songs = [...picked.values()];
   return {
     library: {
       builtAt: now.toISOString(),
-      categories: categories.filter(({ key }) => songs.some((song) => song.categories.includes(key)))
+      categories: categories.filter(({ key }) => songsPicked.some((song) => song.categories.includes(key)))
         .map(({ key, name }) => ({ key, name })),
-      songs,
+      songs: songsPicked,
     },
     report,
   };
