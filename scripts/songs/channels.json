@@ -1,0 +1,9 @@
+[
+  { "handle": "@gmmkaraoke", "limit": 1200 },
+  { "handle": "@Rose_Media", "limit": 500 },
+  { "handle": "@rskaraoke8145", "limit": 400 },
+  { "handle": "@rsiammusic", "limit": 200, "category": "lukthung" },
+  { "handle": "@MuzikMoveKaraoke", "limit": 300 },
+  { "handle": "@AtomicKaraoke", "limit": 250, "only": "inter" },
+  { "handle": "@MusisiKaraoke", "limit": 250, "only": "inter" }
+]

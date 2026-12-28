@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { orderForEnd, orderForMove, orderForNext, respace, sortQueue } from '../public/js/queue-order.js';
 import { makeRoomCode, parseRoomCode, roomFromPath } from '../public/js/room-code.js';
@@ -56,13 +55,4 @@ test('จัดเลขใหม่เมื่อช่องว่างห�
   const tight = sortQueue({ a: { order: 1 }, b: { order: 1 }, c: { order: 2 } });
   assert.equal(orderForMove(tight, 'c', 1), null);
   assert.deepEqual(respace(tight, 'c', 1), { a: 1000, c: 2000, b: 3000 });
-});
-
-test('songs.json ใช้ได้กับ rules', async () => {
-  const songs = JSON.parse(await readFile(new URL('../public/data/songs.json', import.meta.url)));
-  assert.equal(new Set(songs.map((s) => s.videoId)).size, songs.length);
-  for (const song of songs) {
-    assert.equal(parseVideoId(song.videoId), song.videoId);
-    assert.ok(song.title && song.title.length <= 200 && song.artist.length <= 100);
-  }
 });

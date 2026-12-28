@@ -40,6 +40,10 @@
     </header>
 
     <section id="panel-book" class="panel book" role="tabpanel" aria-labelledby="tab-book">
+      <form id="search-form" class="search" role="search">
+        <input id="search" type="search" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="ค้นชื่อเพลงหรือศิลปิน" aria-label="ค้นชื่อเพลงหรือศิลปิน">
+      </form>
+      <div id="categories" class="chips" role="group" aria-label="หมวดเพลง"></div>
       <label for="singer">ชื่อผู้ร้อง (ไม่บังคับ)</label>
       <input id="singer" maxlength="40" autocomplete="nickname">
       <details id="link-box">
@@ -57,7 +61,9 @@
           </div>
         </form>
       </details>
+      <p id="song-result" class="hint" role="status"></p>
       <ul id="songs" class="songs"></ul>
+      <button id="more-songs" class="button" type="button" hidden>แสดงเพิ่ม</button>
     </section>
 
     <section id="panel-queue" class="panel queue" role="tabpanel" aria-labelledby="tab-queue" hidden>

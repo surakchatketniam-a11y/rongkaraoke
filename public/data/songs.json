@@ -1,12 +1,21 @@
-[
-  { "videoId": "niukZCvB67I", "title": "ใจสั่งมา", "artist": "LOSO" },
-  { "videoId": "53Ac6dvQN_Y", "title": "ซมซาน", "artist": "LOSO" },
-  { "videoId": "j6WAmNpVb_g", "title": "ให้ตายไปกับใจ", "artist": "ต่าย อรทัย" },
-  { "videoId": "3z7HjDf3SKc", "title": "กลับคำสาหล่า", "artist": "ไมค์ ภิรมย์พร" },
-  { "videoId": "ajzPkCIUohE", "title": "ข้ามันลูกทุ่ง", "artist": "ไท ธนาวุฒิ" },
-  { "videoId": "6TFLaeYbPBI", "title": "กรรม", "artist": "ป้าง นครินทร์" },
-  { "videoId": "GWhflB9p2mE", "title": "ความทรงจำ", "artist": "แอม เสาวลักษณ์" },
-  { "videoId": "Nlr1jPW6LZ4", "title": "เธอ", "artist": "COCKTAIL" },
-  { "videoId": "i6I2vpPyuO0", "title": "อย่าปล่อยมือ", "artist": "ไม้เมือง" },
-  { "videoId": "bGqek477cfs", "title": "หัวใจมักง่าย", "artist": "แช่ม แช่มรัมย์" }
-]
+{
+  "categories": [
+    { "key": "lukthung", "name": "ลูกทุ่ง" },
+    { "key": "isan", "name": "อีสาน หมอลำ" },
+    { "key": "phuea", "name": "เพื่อชีวิต" },
+    { "key": "string90", "name": "สตริงยุค 80–90" },
+    { "key": "rock", "name": "ร็อก" }
+  ],
+  "songs": [
+    { "videoId": "niukZCvB67I", "title": "ใจสั่งมา", "artist": "LOSO", "categories": ["rock"] },
+    { "videoId": "53Ac6dvQN_Y", "title": "ซมซาน", "artist": "LOSO", "categories": ["rock"] },
+    { "videoId": "j6WAmNpVb_g", "title": "ให้ตายไปกับใจ", "artist": "ต่าย อรทัย", "categories": ["isan"] },
+    { "videoId": "3z7HjDf3SKc", "title": "กลับคำสาหล่า", "artist": "ไมค์ ภิรมย์พร", "categories": ["isan"] },
+    { "videoId": "ajzPkCIUohE", "title": "ข้ามันลูกทุ่ง", "artist": "ไท ธนาวุฒิ", "categories": ["lukthung"] },
+    { "videoId": "6TFLaeYbPBI", "title": "กรรม", "artist": "ป้าง นครินทร์", "categories": ["rock"] },
+    { "videoId": "GWhflB9p2mE", "title": "ความทรงจำ", "artist": "แอม เสาวลักษณ์", "categories": ["string90"] },
+    { "videoId": "Nlr1jPW6LZ4", "title": "เธอ", "artist": "COCKTAIL", "categories": ["rock"] },
+    { "videoId": "i6I2vpPyuO0", "title": "อย่าปล่อยมือ", "artist": "ไม้เมือง", "categories": ["phuea"] },
+    { "videoId": "bGqek477cfs", "title": "หัวใจมักง่าย", "artist": "แช่ม แช่มรัมย์", "categories": ["lukthung"] }
+  ]
+}
