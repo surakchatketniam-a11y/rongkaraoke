@@ -3,12 +3,13 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { createSearch } from '../public/js/song-search.js';
 import { parseVideoId } from '../public/js/youtube-link.js';
-import { buildLibrary, categoriesOf } from '../scripts/songs/library.mjs';
+import { buildLibrary, categoriesOf, otherNames } from '../scripts/songs/library.mjs';
 import { parseTitle } from '../scripts/songs/title.mjs';
 import { YouTube } from '../scripts/songs/youtube.mjs';
 
 const json = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url)));
 const categories = await json('../scripts/songs/categories.json');
+const aliases = await json('../scripts/songs/aliases.json');
 
 test('แยกชื่อเพลงและศิลปินจากชื่อคลิปของแต่ละช่อง', () => {
   for (const [raw, title, artist, alt] of [
@@ -128,6 +129,20 @@ test('ช่องที่ทำดนตรีเองไม่เพิ่�
   ]);
   const { library } = await buildLibrary({ youtube, channels: [{ name: 'x', channel: '@x', limit: 9, known: true }], categories });
   assert.deepEqual(library.songs.map((song) => song.videoId), ['a', 'c']);
+});
+
+test('ชื่อศิลปินไทยและอังกฤษเป็นคนเดียวกัน ค้นได้ทั้งสองแบบ', async () => {
+  assert.deepEqual(otherNames('CLASH', aliases), ['แคลช']);
+  assert.deepEqual(otherNames('James Blunt', aliases), []);
+  const { youtube } = fakeYouTube([
+    video('a', 'หึง : D2B [Official Karaoke]', 5), video('b', 'หึง : ดีทูบี [ Karaoke คาราโอเกะ ]', 4),
+    video('c', 'หนุ่มบาว-สาวปาน : คาราบาว - ปาน ธนพร [Official Karaoke]', 3), video('d', 'ผู้หญิงลืมยาก : PINK [Official Karaoke]', 2),
+  ]);
+  const { library: { songs } } = await buildLibrary({ youtube, channels: [{ name: 'x', channel: '@x', thai: true, colon: true }], categories, aliases });
+  assert.deepEqual(songs.map((song) => song.videoId), ['a', 'c', 'd']);
+  assert.equal(createSearch(songs)('ดีทูบี').length, 1);
+  assert.equal(songs[1].title, 'หนุ่มบาว-สาวปาน');
+  assert.deepEqual(songs[2].categories, []);
 });
 
 test('คีย์ผิดหรือโควตาหมดต้องหยุด', async () => {

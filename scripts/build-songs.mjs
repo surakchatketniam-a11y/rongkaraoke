@@ -18,6 +18,7 @@ const youtube = new YouTube(key);
 try {
   const { library, report } = await buildLibrary({
     youtube, log: console.log, channels: await json('./songs/channels.json'), categories: await json('./songs/categories.json'),
+    aliases: await json('./songs/aliases.json'),
   });
   if (!library.songs.length) throw new Error('ไม่ได้เพลงเลย');
 
