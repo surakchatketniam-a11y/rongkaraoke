@@ -1,0 +1,103 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "rooms": {
+      "$room": {
+        // ใครมีรหัสห้องก็อ่านห้องนั้นได้ แต่ไล่ดูรายชื่อห้องทั้งหมดไม่ได้
+        ".read": "auth != null",
+        // ระดับห้อง: เจ้าของห้องลบทั้งห้องได้อย่างเดียว
+        ".write": "auth != null && data.child('meta/hostUid').val() === auth.uid && !newData.exists()",
+
+        // ข้อมูลห้อง: สร้างได้ครั้งเดียว แก้ทีหลังไม่ได้
+        "meta": {
+          ".write": "auth != null && !data.exists() && newData.exists() && $room.matches(/^[A-HJ-NP-Z2-9]{6}$/)",
+          ".validate": "newData.hasChildren(['hostUid', 'locked', 'createdAt'])",
+          "hostUid": { ".validate": "newData.val() === auth.uid" },
+          "locked": { ".validate": "newData.val() === false" },
+          "createdAt": { ".validate": "newData.val() === now" },
+          "$other": { ".validate": false }
+        },
+
+        // จอหลักตัวจริง: จองได้เมื่อว่าง เป็นของตัวเอง เงียบเกิน 30 วินาที หรือเป็นเจ้าของห้อง
+        "screen": {
+          ".write": "auth != null && root.child('rooms').child($room).child('meta').exists() && (newData.exists() ? (!data.exists() || data.child('uid').val() === auth.uid || data.child('seenAt').val() < now - 30000 || root.child('rooms').child($room).child('meta/hostUid').val() === auth.uid) : data.child('uid').val() === auth.uid)",
+          ".validate": "newData.hasChildren(['uid', 'sessionId', 'seenAt'])",
+          "uid": { ".validate": "newData.val() === auth.uid" },
+          "sessionId": { ".validate": "newData.isString() && newData.val().length >= 8 && newData.val().length <= 64" },
+          "seenAt": { ".validate": "newData.val() === now" },
+          "$other": { ".validate": false }
+        },
+
+        // สถานะเครื่องเล่น: จอหลักตัวจริงเขียนได้ผู้เดียว
+        "player": {
+          ".write": "auth != null && root.child('rooms').child($room).child('screen/uid').val() === auth.uid",
+          ".validate": "newData.hasChildren(['state', 'position', 'rate', 'reportedAt']) && (newData.child('state').val() === 'idle' ? !newData.hasChild('itemId') : newData.hasChildren(['itemId', 'videoId', 'title']))",
+          // เพลงใหม่ต้องมาจากคิว และต้องถูกเอาออกจากคิวในการเขียนครั้งเดียวกัน
+          "itemId": { ".validate": "newData.isString() && (newData.val() === data.val() || (root.child('rooms').child($room).child('queue').child(newData.val()).exists() && !newData.parent().parent().child('queue').child(newData.val()).exists()))" },
+          "videoId": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{11}$/)" },
+          "title": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200" },
+          "artist": { ".validate": "newData.isString() && newData.val().length <= 100" },
+          "singer": { ".validate": "newData.isString() && newData.val().length <= 40" },
+          "duration": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400" },
+          "state": { ".validate": "newData.isString() && newData.val().matches(/^(idle|playing|paused|stopped)$/)" },
+          "position": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400" },
+          "rate": { ".validate": "newData.isNumber() && newData.val() >= 0.25 && newData.val() <= 2" },
+          "volume": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+          "reportedAt": { ".validate": "newData.val() === now" },
+          "$other": { ".validate": false }
+        },
+
+        // คิว: ทุกคนในห้องจอง ย้าย และลบได้เท่ากัน แต่แก้ได้เฉพาะ order
+        "queue": {
+          ".indexOn": ["order"],
+          "$itemId": {
+            ".write": "auth != null && root.child('rooms').child($room).child('meta').exists()",
+            ".validate": "newData.hasChildren(['videoId', 'title', 'order', 'addedBy'])",
+            "videoId": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{11}$/) && (!data.parent().exists() || newData.val() === data.val())" },
+            "title": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200 && (!data.parent().exists() || newData.val() === data.val())" },
+            "artist": { ".validate": "newData.isString() && newData.val().length <= 100 && (!data.parent().exists() || newData.val() === data.val())" },
+            "singer": { ".validate": "newData.isString() && newData.val().length <= 40 && (!data.parent().exists() || newData.val() === data.val())" },
+            "duration": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400 && (!data.parent().exists() || newData.val() === data.val())" },
+            "addedBy": { ".validate": "data.parent().exists() ? newData.val() === data.val() : newData.val() === auth.uid" },
+            "order": { ".validate": "newData.isNumber() && newData.val() > -1000000000000 && newData.val() < 1000000000000" },
+            "$other": { ".validate": false }
+          }
+        },
+
+        // คำสั่งจากรีโมท: ทุกคนส่งได้เมื่อมีจอหลัก แก้ไม่ได้ จอหลักเท่านั้นที่ลบ
+        "commands": {
+          "$cmdId": {
+            ".write": "auth != null && (newData.exists() ? (!data.exists() && root.child('rooms').child($room).child('screen').exists()) : root.child('rooms').child($room).child('screen/uid').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['type', 'by', 'at']) && (newData.child('type').val().matches(/^(play|pause|stop|replay)$/) ? !newData.hasChild('value') : newData.hasChild('value'))",
+            "type": { ".validate": "newData.isString() && newData.val().matches(/^(play|pause|stop|replay|skip|playNow|seek|volume)$/)" },
+            // skip = itemId ของเพลงที่ผู้กดเห็นอยู่, playNow = itemId ในคิว, seek = วินาที, volume = 0-100
+            "value": { ".validate": "newData.parent().child('type').val().matches(/^(skip|playNow)$/) ? (newData.isString() && newData.val().length > 0 && newData.val().length <= 64) : (newData.isNumber() && newData.val() >= 0 && newData.val() <= (newData.parent().child('type').val() === 'volume' ? 100 : 86400))" },
+            "by": { ".validate": "newData.val() === auth.uid" },
+            "at": { ".validate": "newData.val() === now" },
+            "$other": { ".validate": false }
+          }
+        },
+
+        // ประวัติ: จอหลักบันทึกเพลงที่กำลังเล่นได้ครั้งเดียว จึงข้ามซ้ำไม่ได้
+        "history": {
+          ".indexOn": ["endedAt"],
+          "$itemId": {
+            ".write": "auth != null && !data.exists() && newData.exists() && root.child('rooms').child($room).child('screen/uid').val() === auth.uid && root.child('rooms').child($room).child('player/itemId').val() === $itemId && newData.parent().parent().child('player/itemId').val() !== $itemId",
+            ".validate": "newData.hasChildren(['videoId', 'title', 'result', 'endedAt'])",
+            "videoId": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{11}$/)" },
+            "title": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200" },
+            "singer": { ".validate": "newData.isString() && newData.val().length <= 40" },
+            "result": { ".validate": "newData.isString() && newData.val().matches(/^(done|skipped|error)$/)" },
+            "reason": { ".validate": "newData.isString() && newData.val().length <= 100" },
+            "endedAt": { ".validate": "newData.val() === now" },
+            "$other": { ".validate": false }
+          }
+        },
+
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
