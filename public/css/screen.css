@@ -2,15 +2,20 @@
 
 /* เวที */
 .stage { min-width: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--blue); color: var(--white); }
-.now { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; align-items: end; padding: 10px 24px 12px; background: var(--red); }
-.now-song, .now-next { min-width: 0; display: grid; }
-.now-next { padding-left: 20px; border-left: 2px solid rgb(255 255 255 / 45%); }
-.now-song > *, .now-next > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.now { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: center; padding: 4px 24px; background: var(--red); }
+.now-song, .now-next { min-width: 0; display: flex; align-items: baseline; gap: 12px; }
+.now-next { padding-left: 16px; border-left: 2px solid rgb(255 255 255 / 45%); }
+.now-song > *, .now-next > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.now .tag { flex: none; }
+/* ศิลปินใช้เฉพาะที่ที่เหลือ ชื่อเพลงย่อเมื่อยาวจริง ชื่อผู้ร้องย่อเป็นลำดับสุดท้าย */
+#now-artist { flex: 1 1 0; }
+#now-singer, #next-singer { flex: none; max-width: 45%; }
+.now span:empty { display: none; }
 .tag { font-weight: 600; color: var(--yellow); }
-#now-title { font-size: clamp(1.75rem, 3.2vw, 3.25rem); font-weight: 700; line-height: 1.45; }
-#now-detail { min-height: 1.55em; font-size: clamp(1rem, 1.5vw, 1.5rem); }
-#next-title { font-size: clamp(1.125rem, 1.8vw, 1.75rem); font-weight: 600; }
-#next-detail { min-height: 1.55em; font-size: clamp(1rem, 1.5vw, 1.5rem); }
+#now-title { font-size: clamp(1.625rem, 2.6vw, 2.5rem); font-weight: 700; line-height: 1.5; }
+#now-singer, #now-artist { font-size: clamp(1rem, 1.3vw, 1.25rem); }
+#next-title { font-size: clamp(1.125rem, 1.5vw, 1.375rem); font-weight: 600; }
+#next-singer { font-size: 1rem; }
 
 .video { position: relative; min-height: 0; background: var(--blue-deep); }
 .video-frame, .video-frame iframe { width: 100%; height: 100%; display: block; border: 0; }
@@ -68,12 +73,15 @@ details form { display: grid; gap: 6px; padding-bottom: 12px; }
   .app { height: auto; grid-template-columns: minmax(0, 1fr); }
   .stage { grid-template-rows: auto auto auto; }
   .stage:not(:fullscreen) .video { aspect-ratio: 16 / 9; }
+  .now { grid-template-columns: minmax(0, 1fr); gap: 0; padding-bottom: 8px; }
+  .now-next { padding-left: 0; border-left: 0; }
   .desk { display: block; }
   .queue, .book { overflow: visible; }
 }
 @media (max-width: 560px) {
-  .now { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-inline: 16px; }
-  .now-next { padding: 8px 0 0; border-left: 0; border-top: 2px solid rgb(255 255 255 / 45%); }
+  .now { padding-inline: 16px; }
+  .now-song { flex-wrap: wrap; row-gap: 0; }
+  #now-title { max-width: calc(100% - 6rem); }
   .controls { padding-inline: 16px; }
   .volume { margin-left: 0; }
 }

@@ -88,9 +88,10 @@ async function start() {
     const { current } = playback;
     const { list } = queue;
     $('now-title').textContent = current?.title ?? 'ยังไม่มีเพลง';
-    $('now-detail').textContent = [current?.artist, current?.singer && `ร้องโดย ${current.singer}`].filter(Boolean).join(' · ');
+    $('now-singer').textContent = current?.singer ? `ร้องโดย ${current.singer}` : '';
+    $('now-artist').textContent = current?.artist ?? '';
     $('next-title').textContent = list[0]?.title ?? 'ยังไม่มี';
-    $('next-detail').textContent = list[0]?.singer ? `ร้องโดย ${list[0].singer}` : '';
+    $('next-singer').textContent = list[0]?.singer ?? '';
     $('video-frame').hidden = !current;
     $('empty').hidden = Boolean(current);
     $('queue-count').textContent = list.length ? `${list.length} เพลง` : '';
