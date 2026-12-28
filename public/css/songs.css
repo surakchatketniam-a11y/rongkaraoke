@@ -19,8 +19,9 @@
 .desk .button:not(.primary) { border-width: 1px; border-color: var(--ink-soft); }
 .song-actions { flex: none; }
 /* แหล่งที่มาและข้อตกลง */
-.terms { display: flex; align-items: center; gap: 8px; padding: 6px 20px; border-top: 1px solid var(--paper-line); font-size: .75rem; line-height: 1.5; color: var(--ink-soft); }
-.terms p { flex: 1; min-width: 0; }
+.terms { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 4px 20px 8px; border-top: 1px solid var(--paper-line); font-size: .75rem; line-height: 1.5; color: var(--ink-soft); }
+.terms .youtube { margin-left: -12px; }
+.terms p { order: 1; flex: 1 0 100%; }
 .desk .terms .button { min-height: 36px; padding: 0 10px; font-size: .8125rem; }
 .chips { flex: none; display: flex; gap: 6px; padding: 2px 0 6px; overflow-x: auto; scrollbar-width: thin; }
 .chip { flex: none; min-height: 40px; padding: 0 12px; border: 1px solid var(--ink-soft); border-radius: 20px; background: var(--white); font-size: .9375rem; cursor: pointer; }

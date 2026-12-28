@@ -60,6 +60,11 @@ input[type='range'] { accent-color: var(--yellow); cursor: pointer; }
 .code-input::placeholder { text-transform: none; }
 .home .message { color: var(--yellow); }
 .legal { padding: 20px; text-align: center; font-size: .875rem; }
+/* โลโก้ YouTube: ห้ามแก้รูปหรือยืด ตัวโลโก้ต้องสูงอย่างน้อย 20px ไฟล์มีขอบใส จึงซ่อนส่วนเกินด้วยกรอบ */
+.youtube { display: flex; align-items: center; justify-content: center; width: 200px; height: 44px; overflow: hidden; }
+.youtube img { flex: none; width: 248px; height: auto; }
+.legal .youtube { margin: 0 auto; }
+.article .youtube { margin: 16px 0 0 -12px; }
 
 /* หน้าข้อตกลง */
 .article main { max-width: 42rem; margin: auto; padding: 48px 20px 64px; display: grid; gap: 12px; }
