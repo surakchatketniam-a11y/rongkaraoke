@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>รีโมท · ร้องคาราโอเกะ</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chonburi&family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/songs.css">
+  <link rel="stylesheet" href="/css/remote.css">
+  <script type="module" src="/js/ui/remote.js"></script>
+</head>
+<body class="remote">
+  <section id="notice" class="notice on-blue" role="alert">
+    <h1 id="notice-title">กำลังเข้าห้อง</h1>
+    <p id="notice-text"></p>
+    <button id="notice-action" class="button primary" type="button" hidden></button>
+    <a href="/">กลับหน้าแรก</a>
+  </section>
+
+  <main id="app" class="desk" hidden>
+    <header class="remote-head">
+      <div class="remote-room">
+        <a href="/" class="brand">ร้องคาราโอเกะ</a>
+        <span>ห้อง <strong id="room-code"></strong></span>
+      </div>
+      <p id="warning" class="warning" role="status"></p>
+      <div class="playing">
+        <p class="playing-song"><span class="tag">กำลังร้อง</span> <strong id="now-title"></strong> <span id="now-singer"></span></p>
+        <p class="playing-next"><span class="tag">ถัดไป</span> <span id="next-title"></span> <span id="next-singer"></span></p>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="รีโมท">
+        <button id="tab-book" role="tab" type="button" aria-controls="panel-book" aria-selected="true">จองเพลง</button>
+        <button id="tab-queue" role="tab" type="button" aria-controls="panel-queue" aria-selected="false" tabindex="-1">คิว <span id="queue-count"></span></button>
+        <button id="tab-control" role="tab" type="button" aria-controls="panel-control" aria-selected="false" tabindex="-1">ควบคุม</button>
+      </nav>
+    </header>
+
+    <section id="panel-book" class="panel book" role="tabpanel" aria-labelledby="tab-book">
+      <label for="singer">ชื่อผู้ร้อง (ไม่บังคับ)</label>
+      <input id="singer" maxlength="40" autocomplete="nickname">
+      <details id="link-box">
+        <summary>จองจากลิงก์ YouTube</summary>
+        <form id="link-form">
+          <label for="link">ลิงก์</label>
+          <input id="link" autocomplete="off" inputmode="url" placeholder="https://youtu.be/…" required>
+          <label for="title">ชื่อเพลง</label>
+          <input id="title" maxlength="200" autocomplete="off" required>
+          <p id="link-error" class="message" role="alert"></p>
+          <div class="song-actions">
+            <button class="button primary" type="submit" value="end">จอง</button>
+            <button class="button" type="submit" value="next">แทรกคิว</button>
+            <button class="button" type="submit" value="now">เล่นเลย</button>
+          </div>
+        </form>
+      </details>
+      <ul id="songs" class="songs"></ul>
+    </section>
+
+    <section id="panel-queue" class="panel queue" role="tabpanel" aria-labelledby="tab-queue" hidden>
+      <ol id="queue"></ol>
+      <p id="queue-empty" class="hint">ยังไม่มีเพลงรอ จองเพลงแรกได้ที่แท็บจองเพลง</p>
+    </section>
+
+    <section id="panel-control" class="panel control" role="tabpanel" aria-labelledby="tab-control" hidden>
+      <div class="timeline">
+        <span id="elapsed">0:00</span>
+        <input id="seek" type="range" min="0" max="0" step="1" value="0" aria-label="ตำแหน่งเพลง">
+        <span id="remaining">0:00</span>
+      </div>
+      <button id="toggle" class="button primary big" type="button">เล่น</button>
+      <button id="skip" class="button big" type="button">ข้ามเพลง</button>
+      <div class="pair">
+        <button id="back" class="button" type="button" aria-label="ถอยหลัง 10 วินาที">−10 วิ</button>
+        <button id="forward" class="button" type="button" aria-label="ไปข้างหน้า 10 วินาที">+10 วิ</button>
+        <button id="replay" class="button" type="button">ร้องใหม่</button>
+        <button id="stop" class="button" type="button">หยุด</button>
+      </div>
+      <label for="volume">เสียงที่จอหลัก</label>
+      <input id="volume" type="range" min="0" max="100" value="100">
+    </section>
+
+    <div id="status" class="toast" role="status"></div>
+  </main>
+</body>
+</html>

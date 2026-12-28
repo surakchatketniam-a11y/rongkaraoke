@@ -91,10 +91,21 @@ export class Playback extends EventTarget {
     }
   }
 
-  toggle() {
-    if (!this.current) return this.#startIfIdle();
-    return this.state === 'playing' ? this.player.pause() : this.player.play();
+  /** เล่นเพลงในคิวทันที รอได้ถ้าเพลงยังมาไม่ถึงหรือกำลังเปลี่ยนเพลงอยู่ */
+  async playNow(id) {
+    for (let attempt = 0; attempt < 30; attempt += 1) {
+      if (this.current?.id === id) return true;
+      if (!this.#advancing && this.queue.list.some((item) => item.id === id)) {
+        return this.advance('skipped', { nextId: id });
+      }
+      await new Promise((resolve) => { setTimeout(resolve, 100); });
+    }
+    return false;
   }
+
+  play() { return this.current ? this.player.play() : this.#startIfIdle(); }
+  pause() { if (this.state === 'playing') this.player.pause(); }
+  toggle() { return this.state === 'playing' ? this.pause() : this.play(); }
 
   stop() {
     if (!this.current) return;

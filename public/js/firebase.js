@@ -9,7 +9,7 @@ import {
 import { emulator, firebaseConfig, useEmulator } from './config.js';
 
 export {
-  child, get, goOffline, onDisconnect, onValue, push, ref, remove, runTransaction,
+  child, get, goOffline, onChildAdded, onDisconnect, onValue, push, ref, remove, runTransaction,
   serverTimestamp, set, update,
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js';
 

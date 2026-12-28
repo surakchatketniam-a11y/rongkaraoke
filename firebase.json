@@ -1,9 +1,13 @@
 {
   "database": { "rules": "database.rules.json" },
+  "auth": { "providers": { "anonymous": true } },
   "hosting": {
     "public": "public",
     "ignore": ["**/.*"],
-    "rewrites": [{ "source": "/r/*", "destination": "/screen.html" }],
+    "rewrites": [
+      { "source": "/r/*/remote", "destination": "/remote.html" },
+      { "source": "/r/*", "destination": "/screen.html" }
+    ],
     "headers": [
       { "source": "**", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
     ]

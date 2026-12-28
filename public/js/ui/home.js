@@ -10,7 +10,7 @@ async function run(work) {
   buttons.forEach((button) => { button.disabled = true; });
   $('message').textContent = '';
   try {
-    location.href = `/r/${await work()}`;
+    location.href = await work();
   } catch (error) {
     console.error(error);
     $('message').textContent = error.userMessage ?? 'เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง';
@@ -21,15 +21,16 @@ async function run(work) {
 
 const problem = (userMessage) => Object.assign(new Error(userMessage), { userMessage });
 
-$('create').addEventListener('click', () => run(async () => createRoom(await signIn())));
+$('create').addEventListener('click', () => run(async () => `/r/${await createRoom(await signIn())}`));
 
 $('join').addEventListener('submit', (event) => {
   event.preventDefault();
+  const page = event.submitter?.value ?? '/remote';
   run(async () => {
     const code = parseRoomCode($('code').value);
     if (!code) throw problem('รหัสห้องมี 6 ตัว ไม่มีเลข 0 กับ 1 และไม่มีตัว O กับ I');
     await signIn();
     if (!(await getRoom(code))) throw problem(`ไม่พบห้อง ${code} ตรวจรหัสอีกครั้ง`);
-    return code;
+    return `/r/${code}${page}`;
   });
 });

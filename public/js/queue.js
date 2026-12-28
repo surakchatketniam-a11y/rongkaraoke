@@ -22,9 +22,8 @@ export class Queue extends EventTarget {
     });
   }
 
-  /** จองเพลง where เป็น 'end' หรือ 'next' คืน id ในคิว */
-  async add(song, where = 'end') {
-    const entry = push(this.ref);
+  /** เตรียมรายการจองโดยยังไม่เขียน where เป็น 'end' หรือ 'next' */
+  prepare(song, where = 'end') {
     const item = {
       videoId: song.videoId,
       title: song.title.slice(0, 200),
@@ -33,8 +32,14 @@ export class Queue extends EventTarget {
     };
     if (song.artist) item.artist = song.artist.slice(0, 100);
     if (song.singer) item.singer = song.singer.slice(0, 40);
-    await set(entry, item);
-    return entry.key;
+    return { id: push(this.ref).key, item };
+  }
+
+  /** จองเพลงและคืน id ในคิว */
+  async add(song, where) {
+    const { id, item } = this.prepare(song, where);
+    await set(child(this.ref, id), item);
+    return id;
   }
 
   remove(id) {

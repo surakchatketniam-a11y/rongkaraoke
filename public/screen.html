@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chonburi&family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/songs.css">
   <link rel="stylesheet" href="/css/screen.css">
   <script type="module" src="/js/ui/screen.js"></script>
 </head>
@@ -40,7 +41,8 @@
         <div id="video-frame" class="video-frame" hidden><div id="player"></div></div>
         <div id="empty" class="empty">
           <p class="empty-title">เวทีว่างอยู่</p>
-          <p>จองเพลงแรกจากรายการด้านขวา แล้วเพลงจะเริ่มทันที</p>
+          <div class="qr" data-qr></div>
+          <p>สแกนเพื่อจองจากมือถือ หรือจองจากแผงด้านขวา แล้วเพลงจะเริ่มทันที</p>
         </div>
       </div>
 
@@ -69,8 +71,13 @@
 
     <aside class="desk" aria-label="จองเพลง">
       <header class="desk-head">
-        <a href="/" class="brand">ร้องคาราโอเกะ</a>
-        <span>ห้อง <strong id="room-code"></strong></span>
+        <div class="qr" data-qr></div>
+        <div class="invite">
+          <a href="/" class="brand">ร้องคาราโอเกะ</a>
+          <p>สแกนเพื่อจองเพลงจากมือถือ</p>
+          <p>ห้อง <strong id="room-code"></strong></p>
+          <button id="copy-link" class="button" type="button">คัดลอกลิงก์</button>
+        </div>
       </header>
 
       <section class="queue" aria-labelledby="queue-heading">

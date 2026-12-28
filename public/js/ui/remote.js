@@ -1,0 +1,100 @@
+import { bookAndPlay, sendCommand } from '../commands.js';
+import { db, onValue, ref, signIn } from '../firebase.js';
+import { Queue } from '../queue.js';
+import { getRoom } from '../room.js';
+import { roomFromPath } from '../room-code.js';
+import { mountBooking } from './booking.js';
+import { showApp, showNotice, showStartError, showStatus } from './notice.js';
+import { mountQueueList } from './queue-list.js';
+import { mountRemoteControls } from './remote-controls.js';
+import { mountTabs } from './tabs.js';
+
+const $ = (id) => document.getElementById(id);
+const FAILED = 'ทำรายการไม่สำเร็จ ลองอีกครั้ง';
+const SINGER_KEY = 'singer';
+
+async function start() {
+  const room = roomFromPath(location.pathname);
+  if (!room) return showNotice('รหัสห้องไม่ถูกต้อง', 'สแกน QR ที่จอหลักอีกครั้ง');
+
+  const uid = await signIn();
+  if (!(await getRoom(room))) return showNotice(`ไม่พบห้อง ${room}`, 'ห้องอาจถูกลบแล้ว สแกน QR ที่จอหลักอีกครั้ง');
+
+  $('room-code').textContent = room;
+  document.title = `รีโมทห้อง ${room} · ร้องคาราโอเกะ`;
+  mountTabs(document.querySelector('.tabs'));
+
+  // จำชื่อผู้ร้องไว้ในมือถือเครื่องนี้
+  $('singer').value = localStorage.getItem(SINGER_KEY) ?? '';
+  $('singer').addEventListener('change', () => localStorage.setItem(SINGER_KEY, $('singer').value.trim()));
+
+  const queue = new Queue(room, uid);
+  let player = null;
+  let hasScreen = false;
+  let online = false;
+
+  // ไม่ส่งคำสั่งตอนสายหลุด เพราะ Firebase จะเก็บไว้ส่งทีหลังซึ่งช้าเกินไป
+  const attempt = async (work) => {
+    if (!online) {
+      showStatus('ยังเชื่อมต่อไม่ได้ รอสักครู่แล้วลองอีกครั้ง');
+      return false;
+    }
+    try {
+      await work();
+      return true;
+    } catch (error) {
+      console.error(error);
+      showStatus(FAILED);
+      return false;
+    }
+  };
+  const send = (type, value) => attempt(() => sendCommand(room, uid, type, value));
+
+  const drawControls = mountRemoteControls(send);
+  const drawQueue = mountQueueList($('queue'), (action, id, index) => {
+    if (action === 'play' && !hasScreen) return showStatus('เปิดจอหลักก่อน จึงจะสั่งเล่นได้');
+    return attempt(() => ({
+      up: () => queue.move(id, index - 1),
+      down: () => queue.move(id, index + 1),
+      play: () => sendCommand(room, uid, 'playNow', id),
+      remove: () => queue.remove(id),
+    })[action]());
+  });
+
+  const markQueued = await mountBooking(async (song, where) => {
+    const playNow = where === 'now' && hasScreen;
+    const done = await attempt(() => (playNow
+      ? bookAndPlay(room, uid, queue.prepare(song, 'next'))
+      : queue.add(song, where === 'end' ? 'end' : 'next')));
+    if (done) showStatus(where === 'now' && !hasScreen ? `จอง ${song.title} เป็นเพลงถัดไปแล้ว รอเปิดจอหลัก` : `จอง ${song.title} แล้ว`);
+    return done;
+  });
+
+  const draw = () => {
+    const { list } = queue;
+    $('now-title').textContent = player?.itemId ? player.title : 'ยังไม่มีเพลง';
+    $('now-singer').textContent = player?.itemId && player.singer ? player.singer : '';
+    $('next-title').textContent = list[0]?.title ?? 'ยังไม่มี';
+    $('next-singer').textContent = list[0]?.singer ?? '';
+    $('queue-count').textContent = list.length || '';
+    $('queue-empty').hidden = list.length > 0;
+    $('warning').textContent = !online ? 'กำลังเชื่อมต่อใหม่'
+      : !hasScreen ? 'ยังไม่ได้เปิดจอหลัก เพลงที่จองจะรออยู่ในคิว' : '';
+    drawControls(player, online && hasScreen);
+  };
+  const drawList = () => {
+    drawQueue(queue.list);
+    markQueued(new Set(queue.list.map((item) => item.videoId)));
+    draw();
+  };
+
+  queue.addEventListener('change', drawList);
+  onValue(ref(db, `rooms/${room}/player`), (snap) => { player = snap.val(); draw(); });
+  onValue(ref(db, `rooms/${room}/screen`), (snap) => { hasScreen = snap.exists(); draw(); });
+  onValue(ref(db, '.info/connected'), (snap) => { online = snap.val(); draw(); });
+  await queue.open();
+  drawList();
+  showApp();
+}
+
+start().catch(showStartError);

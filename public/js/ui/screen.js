@@ -1,3 +1,4 @@
+import { listenCommands } from '../commands.js';
 import { signIn } from '../firebase.js';
 import { Playback } from '../playback.js';
 import { Player } from '../player.js';
@@ -7,34 +8,12 @@ import { roomFromPath } from '../room-code.js';
 import { ScreenLease } from '../sync.js';
 import { mountBooking } from './booking.js';
 import { mountControls } from './controls.js';
+import { mountInvite } from './invite.js';
+import { showApp, showNotice, showStartError, showStatus } from './notice.js';
 import { mountQueueList } from './queue-list.js';
 
 const $ = (id) => document.getElementById(id);
 const FAILED = 'ทำรายการไม่สำเร็จ ลองอีกครั้ง';
-
-function showNotice(title, text, action) {
-  $('notice-title').textContent = title;
-  $('notice-text').textContent = text;
-  $('notice-action').hidden = !action;
-  if (action) {
-    $('notice-action').textContent = action.label;
-    $('notice-action').onclick = action.run;
-  }
-  $('app').hidden = true;
-  $('notice').hidden = false;
-}
-
-function showApp() {
-  $('notice').hidden = true;
-  $('app').hidden = false;
-}
-
-let statusTimer = 0;
-function showStatus(text, keep = false) {
-  clearTimeout(statusTimer);
-  $('status').textContent = text;
-  if (!keep) statusTimer = setTimeout(() => { $('status').textContent = ''; }, 5000);
-}
 
 async function start() {
   const room = roomFromPath(location.pathname);
@@ -61,24 +40,20 @@ async function start() {
     }
   };
 
-  const playNow = (id) => playback.advance('skipped', { nextId: id });
-
   const drawQueue = mountQueueList($('queue'), async (action, id, index) => {
     const done = await attempt(() => ({
       up: () => queue.move(id, index - 1),
       down: () => queue.move(id, index + 1),
-      play: () => playNow(id),
+      play: () => playback.playNow(id),
       remove: () => queue.remove(id),
     })[action]());
     if (!done) showStatus(FAILED);
   });
 
   const markQueued = await mountBooking(async (song, where) => {
-    const wasIdle = playback.state === 'idle';
     const done = await attempt(async () => {
       const id = await queue.add(song, where === 'end' ? 'end' : 'next');
-      // ถ้าเวทีว่าง เพลงจะเริ่มเองเมื่อเข้าคิว
-      return where === 'now' && !wasIdle ? playNow(id) : true;
+      return where === 'now' ? playback.playNow(id) : true;
     });
     showStatus(done ? `จอง ${song.title} แล้ว` : FAILED);
     return done;
@@ -110,9 +85,17 @@ async function start() {
   });
   $('unblock').addEventListener('click', () => { $('unblock').hidden = true; player.play(); });
   mountControls(playback, player);
+  mountInvite(room, showStatus);
 
-  lease.addEventListener('gained', () => { showApp(); playback.enable(); });
+  let stopListening = null;
+  lease.addEventListener('gained', async () => {
+    showApp();
+    await playback.enable();
+    if (lease.active) stopListening ??= listenCommands(room, playback);
+  });
   lease.addEventListener('lost', () => {
+    stopListening?.();
+    stopListening = null;
     playback.disable();
     const canTake = uid === meta.hostUid;
     showNotice(
@@ -127,7 +110,4 @@ async function start() {
   lease.open();
 }
 
-start().catch((error) => {
-  console.error(error);
-  showNotice('เปิดห้องไม่ได้', 'ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง', { label: 'ลองอีกครั้ง', run: () => location.reload() });
-});
+start().catch(showStartError);
