@@ -1,0 +1,19 @@
+{
+  "database": { "rules": "database.rules.json" },
+  "hosting": {
+    "public": "public",
+    "ignore": ["**/.*"],
+    "rewrites": [{ "source": "/r/*", "destination": "/screen.html" }],
+    "headers": [
+      { "source": "**", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+    ]
+  },
+  "emulators": {
+    "auth": { "host": "127.0.0.1", "port": 9171 },
+    "database": { "host": "127.0.0.1", "port": 9170 },
+    "hosting": { "host": "127.0.0.1", "port": 5170 },
+    "hub": { "host": "127.0.0.1", "port": 4470 },
+    "logging": { "host": "127.0.0.1", "port": 4570 },
+    "ui": { "enabled": false }
+  }
+}

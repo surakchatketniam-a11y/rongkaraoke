@@ -1,0 +1,53 @@
+:root {
+  --stage: #10312a;
+  --stage-deep: #0a221d;
+  --stage-line: #2c5449;
+  --on-stage: #f4ead2;
+  --on-stage-soft: #b4c6b8;
+  --paper: #f7efdc;
+  --paper-line: #dccfae;
+  --ink: #1d2b26;
+  --ink-soft: #55635b;
+  --gold: #f0b429;
+  --gold-ink: #2b1d00;
+  --red: #b3341f;
+  --display: 'Chonburi', 'IBM Plex Sans Thai', serif;
+  --body: 'IBM Plex Sans Thai', 'Noto Sans Thai', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 400 1rem/1.5 var(--body); color: var(--ink); background: var(--paper); }
+h1, h2, p { margin: 0; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
+
+.button {
+  min-height: 44px; padding: 0 16px; border: 1px solid currentColor; border-radius: 6px;
+  background: transparent; font-weight: 500; white-space: nowrap; cursor: pointer;
+}
+.button:hover:not(:disabled) { background: rgb(240 180 41 / 22%); }
+.button:disabled { opacity: .45; cursor: default; }
+.button.primary { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); font-weight: 600; }
+.button.primary:hover:not(:disabled) { background: #ffc84a; }
+.button.big { min-height: 60px; padding: 0 28px; font-size: 1.25rem; }
+
+input:not([type='range']) {
+  width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--ink-soft); border-radius: 6px; background: #fffaf0;
+}
+input[type='range'] { accent-color: var(--gold); cursor: pointer; }
+.message { color: var(--red); font-weight: 500; }
+.message:empty { display: none; }
+
+/* หน้าแรก */
+.home { min-height: 100vh; display: flex; flex-direction: column; background: var(--stage); color: var(--on-stage); }
+.home-main { width: min(100% - 40px, 560px); margin: auto; padding: 48px 0; display: grid; gap: 24px; justify-items: start; }
+.home h1 { font: 400 clamp(2.75rem, 10vw, 5rem)/1.25 var(--display); color: var(--gold); }
+.lead { font-size: 1.25rem; }
+.join { width: 100%; display: grid; gap: 8px; padding-top: 24px; border-top: 1px solid var(--stage-line); }
+.field-row { display: flex; gap: 8px; }
+.code-input { color: var(--ink); text-transform: uppercase; }
+.code-input::placeholder { text-transform: none; }
+.home .message { color: #ffb9a8; }
+.legal { padding: 20px; text-align: center; font-size: .875rem; color: var(--on-stage-soft); }

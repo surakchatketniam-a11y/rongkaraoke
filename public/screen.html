@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>จอหลัก · ร้องคาราโอเกะ</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chonburi&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/screen.css">
+  <script type="module" src="/js/ui/screen.js"></script>
+</head>
+<body class="screen">
+  <section id="notice" class="notice" role="alert">
+    <h1 id="notice-title">กำลังเปิดห้อง</h1>
+    <p id="notice-text"></p>
+    <button id="notice-action" class="button primary" type="button" hidden></button>
+    <a href="/">กลับหน้าแรก</a>
+  </section>
+
+  <main id="app" class="app" hidden>
+    <section id="stage" class="stage" aria-label="จอร้องเพลง">
+      <header class="now">
+        <div class="now-song">
+          <span class="tag">กำลังร้อง</span>
+          <strong id="now-title"></strong>
+          <span id="now-detail"></span>
+        </div>
+        <div class="now-next"><span class="tag">ถัดไป</span> <span id="next-title"></span></div>
+      </header>
+
+      <div class="video">
+        <div id="video-frame" class="video-frame" hidden><div id="player"></div></div>
+        <div id="empty" class="empty">
+          <p class="empty-title">เวทีว่างอยู่</p>
+          <p>จองเพลงแรกจากรายการด้านขวา แล้วเพลงจะเริ่มทันที</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div id="status" class="status" role="status"></div>
+        <button id="unblock" class="button primary big" type="button" hidden>แตะเพื่อเริ่มเพลงพร้อมเสียง</button>
+        <div class="timeline">
+          <span id="elapsed">0:00</span>
+          <input id="seek" type="range" min="0" max="0" step="1" value="0" aria-label="ตำแหน่งเพลง">
+          <span id="remaining">0:00</span>
+        </div>
+        <div class="buttons">
+          <button id="toggle" class="button primary" type="button" title="Space">เล่น</button>
+          <button id="back" class="button" type="button" title="←">ถอย 10 วิ</button>
+          <button id="forward" class="button" type="button" title="→">ไป 10 วิ</button>
+          <button id="replay" class="button" type="button" title="R">ร้องใหม่</button>
+          <button id="stop" class="button" type="button" title="S">หยุด</button>
+          <button id="skip" class="button" type="button" title="N">ข้ามเพลง</button>
+          <label class="volume">เสียง
+            <input id="volume" type="range" min="0" max="100" value="100">
+          </label>
+          <button id="fullscreen" class="button" type="button" title="F">เต็มจอ</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="desk" aria-label="จองเพลง">
+      <header class="desk-head">
+        <a href="/" class="brand">ร้องคาราโอเกะ</a>
+        <span>ห้อง <strong id="room-code"></strong></span>
+      </header>
+
+      <section class="queue" aria-labelledby="queue-heading">
+        <h2 id="queue-heading">คิว <span id="queue-count"></span></h2>
+        <ol id="queue"></ol>
+        <p id="queue-empty" class="hint">ยังไม่มีเพลงรอ</p>
+      </section>
+
+      <section class="book" aria-labelledby="book-heading">
+        <h2 id="book-heading">จองเพลง</h2>
+        <label for="singer">ชื่อผู้ร้อง (ไม่บังคับ)</label>
+        <input id="singer" maxlength="40" autocomplete="off">
+
+        <details id="link-box">
+          <summary>จองจากลิงก์ YouTube</summary>
+          <form id="link-form">
+            <label for="link">ลิงก์</label>
+            <input id="link" autocomplete="off" inputmode="url" placeholder="https://youtu.be/…" required>
+            <label for="title">ชื่อเพลง</label>
+            <input id="title" maxlength="200" autocomplete="off" required>
+            <p id="link-error" class="message" role="alert"></p>
+            <div class="song-actions">
+              <button class="button primary" type="submit" value="end">จอง</button>
+              <button class="button" type="submit" value="next">แทรกคิว</button>
+              <button class="button" type="submit" value="now">เล่นเลย</button>
+            </div>
+          </form>
+        </details>
+
+        <ul id="songs" class="songs"></ul>
+      </section>
+    </aside>
+  </main>
+</body>
+</html>
