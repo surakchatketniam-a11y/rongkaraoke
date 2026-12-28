@@ -24,8 +24,16 @@ export function showStartError(error) {
 }
 
 let statusTimer = 0;
+let lasting = '';
 export function showStatus(text) {
   clearTimeout(statusTimer);
   $('status').textContent = text;
-  statusTimer = setTimeout(() => { $('status').textContent = ''; }, 5000);
+  statusTimer = setTimeout(() => { $('status').textContent = lasting; }, 5000);
+}
+
+/** ข้อความที่ค้างไว้จนกว่าจะเปลี่ยน ส่งค่าว่างเพื่อเอาออก */
+export function setLastingStatus(text) {
+  clearTimeout(statusTimer);
+  lasting = text;
+  $('status').textContent = text;
 }

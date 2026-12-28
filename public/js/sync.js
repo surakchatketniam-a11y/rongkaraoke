@@ -7,10 +7,12 @@ const HEARTBEAT = 10_000;
 const STALE = 30_000;
 
 /**
- * เหตุการณ์: 'gained' ได้เป็นจอหลัก, 'lost' มีจออื่นทำงานอยู่
+ * เหตุการณ์: 'gained' ได้เป็นจอหลัก และทุกครั้งที่ได้สิทธิ์คืนหลังสายหลุด,
+ * 'offline' สายหลุด, 'lost' มีจออื่นทำงานอยู่
  */
 export class ScreenLease extends EventTarget {
   active = false;
+  online = false;
   #session = crypto.randomUUID();
   #holder = null;
   #claiming = false;
@@ -23,12 +25,19 @@ export class ScreenLease extends EventTarget {
 
   open() {
     onValue(this.ref, (snap) => {
+      // ตอนสายหลุด Firebase ลบสิทธิ์ในสำเนาของเครื่องเอง ไม่ได้แปลว่ามีจออื่น
+      if (!this.online) return;
       this.#holder = snap.val();
       if (this.#holder?.sessionId === this.#session) return;
       if (this.#holder) this.#setActive(false);
       this.claim();
     });
-    onValue(ref(db, '.info/connected'), (snap) => { if (snap.val()) this.claim(); });
+    onValue(ref(db, '.info/connected'), (snap) => {
+      const wasOnline = this.online;
+      this.online = snap.val();
+      if (this.online) this.claim();
+      else if (wasOnline) this.dispatchEvent(new Event('offline'));
+    });
     setInterval(() => this.#beat(), HEARTBEAT);
     // ปิดการเชื่อมต่อทันทีเมื่อออกจากหน้า เซิร์ฟเวอร์จะปล่อยสิทธิ์ให้เอง
     addEventListener('pagehide', () => goOffline(db));
@@ -46,7 +55,9 @@ export class ScreenLease extends EventTarget {
       }, { applyLocally: false });
       if (result.committed) {
         await onDisconnect(this.ref).remove();
-        this.#setActive(true);
+        if (this.online) this.#setActive(true);
+      } else if (this.active) {
+        this.#setActive(false);
       }
     } catch (error) {
       console.warn('ขอสิทธิ์จอหลักไม่สำเร็จ', error);
@@ -61,7 +72,8 @@ export class ScreenLease extends EventTarget {
   }
 
   #beat() {
-    if (this.active) {
+    if (!this.online) return;
+    if (this.active && this.#holder?.sessionId === this.#session) {
       set(child(this.ref, 'seenAt'), serverTimestamp()).catch(() => {});
     } else {
       this.claim();
@@ -69,12 +81,8 @@ export class ScreenLease extends EventTarget {
   }
 
   #setActive(active) {
-    if (this.active === active) {
-      if (!active) this.dispatchEvent(new Event('lost'));
-      return;
-    }
+    if (this.active && !active) onDisconnect(this.ref).cancel();
     this.active = active;
-    if (!active) onDisconnect(this.ref).cancel();
     this.dispatchEvent(new Event(active ? 'gained' : 'lost'));
   }
 }

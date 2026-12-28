@@ -4,7 +4,7 @@ import {
   connectAuthEmulator, getAuth, signInAnonymously,
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import {
-  connectDatabaseEmulator, getDatabase, onValue, ref,
+  connectDatabaseEmulator, getDatabase, goOffline, goOnline, onValue, ref,
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js';
 import { emulator, firebaseConfig, useEmulator } from './config.js';
 
@@ -24,6 +24,14 @@ if (useEmulator) {
 
 let clockOffset = 0;
 onValue(ref(db, '.info/serverTimeOffset'), (snap) => { clockOffset = snap.val() ?? 0; });
+
+// Firebase เว้นช่วงลองใหม่นานขึ้นเรื่อย ๆ จนถึงหลายนาที จึงเริ่มนับใหม่ให้เมื่อยังต่อไม่ติด
+const RETRY_EVERY = 15_000;
+let retryTimer = 0;
+onValue(ref(db, '.info/connected'), (snap) => {
+  clearInterval(retryTimer);
+  if (!snap.val()) retryTimer = setInterval(() => { goOffline(db); goOnline(db); }, RETRY_EVERY);
+});
 
 /** เวลาเซิร์ฟเวอร์โดยประมาณ (มิลลิวินาที) */
 export const serverNow = () => Date.now() + clockOffset;

@@ -9,11 +9,12 @@ import { ScreenLease } from '../sync.js';
 import { mountBooking } from './booking.js';
 import { mountControls } from './controls.js';
 import { mountInvite } from './invite.js';
-import { showApp, showNotice, showStartError, showStatus } from './notice.js';
+import { setLastingStatus, showApp, showNotice, showStartError, showStatus } from './notice.js';
 import { mountQueueList } from './queue-list.js';
 
 const $ = (id) => document.getElementById(id);
 const FAILED = 'ทำรายการไม่สำเร็จ ลองอีกครั้ง';
+const OFFLINE = 'เน็ตหลุด กำลังเชื่อมต่อใหม่ คิวเพลงยังอยู่ครบ';
 
 async function start() {
   const room = roomFromPath(location.pathname);
@@ -32,6 +33,7 @@ async function start() {
   const lease = new ScreenLease(room, uid);
 
   const attempt = async (work) => {
+    if (!lease.online) return false;
     try {
       return (await work()) !== false;
     } catch (error) {
@@ -47,7 +49,7 @@ async function start() {
       play: () => playback.playNow(id),
       remove: () => queue.remove(id),
     })[action]());
-    if (!done) showStatus(FAILED);
+    if (!done) showStatus(lease.online ? FAILED : OFFLINE);
   });
 
   const markQueued = await mountBooking(async (song, where) => {
@@ -55,7 +57,7 @@ async function start() {
       const id = await queue.add(song, where === 'end' ? 'end' : 'next');
       return where === 'now' ? playback.playNow(id) : true;
     });
-    showStatus(done ? `จอง ${song.title} แล้ว` : FAILED);
+    showStatus(done ? `จอง ${song.title} แล้ว` : lease.online ? FAILED : OFFLINE);
     return done;
   });
 
@@ -90,10 +92,16 @@ async function start() {
   let stopListening = null;
   lease.addEventListener('gained', async () => {
     showApp();
+    setLastingStatus('');
     await playback.enable();
     if (lease.active) stopListening ??= listenCommands(room, playback);
   });
+  lease.addEventListener('offline', () => {
+    playback.suspend();
+    setLastingStatus(OFFLINE);
+  });
   lease.addEventListener('lost', () => {
+    setLastingStatus('');
     stopListening?.();
     stopListening = null;
     playback.disable();
