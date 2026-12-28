@@ -7,13 +7,13 @@
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chonburi&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chonburi&family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/screen.css">
   <script type="module" src="/js/ui/screen.js"></script>
 </head>
 <body class="screen">
-  <section id="notice" class="notice" role="alert">
+  <section id="notice" class="notice on-blue" role="alert">
     <h1 id="notice-title">กำลังเปิดห้อง</h1>
     <p id="notice-text"></p>
     <button id="notice-action" class="button primary" type="button" hidden></button>
@@ -21,14 +21,18 @@
   </section>
 
   <main id="app" class="app" hidden>
-    <section id="stage" class="stage" aria-label="จอร้องเพลง">
+    <section id="stage" class="stage on-blue" aria-label="จอร้องเพลง">
       <header class="now">
         <div class="now-song">
           <span class="tag">กำลังร้อง</span>
           <strong id="now-title"></strong>
           <span id="now-detail"></span>
         </div>
-        <div class="now-next"><span class="tag">ถัดไป</span> <span id="next-title"></span></div>
+        <div class="now-next">
+          <span class="tag">ถัดไป</span>
+          <span id="next-title"></span>
+          <span id="next-detail"></span>
+        </div>
       </header>
 
       <div class="video">
@@ -43,21 +47,21 @@
         <div id="status" class="status" role="status"></div>
         <button id="unblock" class="button primary big" type="button" hidden>แตะเพื่อเริ่มเพลงพร้อมเสียง</button>
         <div class="timeline">
+          <button id="back" class="button small" type="button" title="←" aria-label="ถอยหลัง 10 วินาที">−10 วิ</button>
           <span id="elapsed">0:00</span>
           <input id="seek" type="range" min="0" max="0" step="1" value="0" aria-label="ตำแหน่งเพลง">
           <span id="remaining">0:00</span>
+          <button id="forward" class="button small" type="button" title="→" aria-label="ไปข้างหน้า 10 วินาที">+10 วิ</button>
         </div>
         <div class="buttons">
-          <button id="toggle" class="button primary" type="button" title="Space">เล่น</button>
-          <button id="back" class="button" type="button" title="←">ถอย 10 วิ</button>
-          <button id="forward" class="button" type="button" title="→">ไป 10 วิ</button>
-          <button id="replay" class="button" type="button" title="R">ร้องใหม่</button>
-          <button id="stop" class="button" type="button" title="S">หยุด</button>
-          <button id="skip" class="button" type="button" title="N">ข้ามเพลง</button>
+          <button id="toggle" class="button primary big" type="button" title="Space">เล่น</button>
+          <button id="skip" class="button big" type="button" title="N">ข้ามเพลง</button>
+          <button id="replay" class="button small" type="button" title="R">ร้องใหม่</button>
+          <button id="stop" class="button small" type="button" title="S">หยุด</button>
           <label class="volume">เสียง
             <input id="volume" type="range" min="0" max="100" value="100">
           </label>
-          <button id="fullscreen" class="button" type="button" title="F">เต็มจอ</button>
+          <button id="fullscreen" class="button small" type="button" title="F">เต็มจอ</button>
         </div>
       </div>
     </section>
@@ -76,8 +80,10 @@
 
       <section class="book" aria-labelledby="book-heading">
         <h2 id="book-heading">จองเพลง</h2>
-        <label for="singer">ชื่อผู้ร้อง (ไม่บังคับ)</label>
-        <input id="singer" maxlength="40" autocomplete="off">
+        <div class="singer-row">
+          <label for="singer">ชื่อผู้ร้อง (ไม่บังคับ)</label>
+          <input id="singer" maxlength="40" autocomplete="off">
+        </div>
 
         <details id="link-box">
           <summary>จองจากลิงก์ YouTube</summary>

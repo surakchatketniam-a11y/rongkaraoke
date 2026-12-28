@@ -5,8 +5,12 @@ function row(item, index, count) {
   li.dataset.id = item.id;
   const text = el('div', 'song-text');
   text.append(el('div', 'song-title', `${index + 1}. ${item.title}`));
-  const detail = [item.artist, item.singer && `ร้องโดย ${item.singer}`].filter(Boolean).join(' · ');
-  if (detail) text.append(el('div', 'song-detail', detail));
+  const parts = [item.artist, item.singer && `ร้องโดย ${item.singer}`].filter(Boolean);
+  if (parts.length) {
+    const detail = el('div', 'song-detail');
+    detail.append(...parts.map((part) => el('span', '', part)));
+    text.append(detail);
+  }
 
   const actions = el('div', 'song-actions');
   const up = actionButton('↑', 'up', `เลื่อน ${item.title} ขึ้น`);
