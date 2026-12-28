@@ -1,13 +1,15 @@
 import { listenCommands } from '../commands.js';
 import { signIn } from '../firebase.js';
+import { ROOM_DAYS } from '../limits.js';
 import { Playback } from '../playback.js';
 import { Player } from '../player.js';
 import { Queue } from '../queue.js';
-import { getRoom } from '../room.js';
+import { deleteExpiredRooms, getRoom } from '../room.js';
 import { roomFromPath } from '../room-code.js';
 import { ScreenLease } from '../sync.js';
 import { mountBooking } from './booking.js';
 import { mountControls } from './controls.js';
+import { mountRoomEnd } from './room-end.js';
 import { mountInvite } from './invite.js';
 import { setLastingStatus, showApp, showNotice, showStartError, showStatus } from './notice.js';
 import { mountQueueList } from './queue-list.js';
@@ -22,7 +24,7 @@ async function start() {
 
   const uid = await signIn();
   const meta = await getRoom(room);
-  if (!meta) return showNotice(`ไม่พบห้อง ${room}`, 'ห้องอาจถูกลบแล้ว เปิดห้องใหม่ได้จากหน้าแรก');
+  if (!meta) return showNotice(`ไม่พบห้อง ${room}`, `ห้องถูกลบหรือเปิดมาเกิน ${ROOM_DAYS} วัน เปิดห้องใหม่ได้จากหน้าแรก`);
 
   $('room-code').textContent = room;
   document.title = `ห้อง ${room} · ร้องคาราโอเกะ`;
@@ -88,6 +90,7 @@ async function start() {
   $('unblock').addEventListener('click', () => { $('unblock').hidden = true; player.play(); });
   mountControls(playback, player);
   mountInvite(room, showStatus);
+  mountRoomEnd(room, meta, uid === meta.hostUid, attempt);
 
   let stopListening = null;
   lease.addEventListener('gained', async () => {
@@ -116,6 +119,7 @@ async function start() {
   await queue.open();
   draw();
   lease.open();
+  deleteExpiredRooms().catch((error) => console.warn('ลบห้องหมดอายุไม่สำเร็จ', error));
 }
 
 start().catch(showStartError);

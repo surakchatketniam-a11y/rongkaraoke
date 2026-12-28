@@ -3,12 +3,33 @@
     ".read": false,
     ".write": false,
 
+    // รายชื่อห้องแยกตามวันที่สร้าง (UTC) ใช้หาห้องหมดอายุมาลบ อ่านได้เมื่อทุกห้องของวันนั้นเกิน 8 วันแล้ว
+    "created": {
+      "$day": {
+        ".read": "auth != null && (!data.exists() || (data.child('day').val() + 9) * 86400000 <= now)",
+        ".validate": "newData.hasChild('day')",
+        "day": {
+          ".write": "auth != null && (newData.exists() ? !data.exists() || newData.val() === data.val() : (data.val() + 9) * 86400000 <= now && !newData.parent().child('rooms').exists())",
+          ".validate": "newData.isNumber() && $day === newData.val() + '' && (data.exists() || (newData.val() * 86400000 <= now && now < (newData.val() + 1) * 86400000))"
+        },
+        "rooms": {
+          "$room": {
+            ".write": "auth != null && (newData.exists() ? newData.parent().parent().parent().parent().child('rooms').child($room).child('meta/createdAt').val() === now : !newData.parent().parent().parent().parent().child('rooms').child($room).exists())",
+            ".validate": "newData.val() === true"
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    },
+
     "rooms": {
       "$room": {
         // ใครมีรหัสห้องก็อ่านห้องนั้นได้ แต่ไล่ดูรายชื่อห้องทั้งหมดไม่ได้
-        ".read": "auth != null",
-        // ระดับห้อง: เจ้าของห้องลบทั้งห้องได้อย่างเดียว
-        ".write": "auth != null && data.child('meta/hostUid').val() === auth.uid && !newData.exists()",
+        // ห้องที่เกิน 8 วัน (691200000 มิลลิวินาที ตรงกับ limits.js) อ่านและเขียนไม่ได้
+        ".read": "auth != null && (!data.child('meta').exists() || data.child('meta/createdAt').val() > now - 691200000)",
+        ".validate": "!data.child('meta').exists() || data.child('meta/createdAt').val() > now - 691200000",
+        // ระดับห้อง: ลบทั้งห้องได้อย่างเดียว โดยเจ้าของห้อง หรือใครก็ได้เมื่อห้องหมดอายุ
+        ".write": "auth != null && !newData.exists() && (!data.exists() || data.child('meta/hostUid').val() === auth.uid || data.child('meta/createdAt').val() < now - 691200000)",
 
         // ข้อมูลห้อง: สร้างได้ครั้งเดียว แก้ทีหลังไม่ได้
         "meta": {

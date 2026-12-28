@@ -60,3 +60,10 @@ input[type='range'] { accent-color: var(--yellow); cursor: pointer; }
 .code-input::placeholder { text-transform: none; }
 .home .message { color: var(--yellow); }
 .legal { padding: 20px; text-align: center; font-size: .875rem; }
+
+/* หน้าข้อตกลง */
+.article main { max-width: 42rem; margin: auto; padding: 48px 20px 64px; display: grid; gap: 12px; }
+.article { background: var(--awning), var(--paper); }
+.article h1 { font: 400 2rem/1.4 var(--display); color: var(--red); }
+.article h2 { margin-top: 16px; font-size: 1.25rem; }
+.article ul { margin: 0; padding-left: 1.25em; display: grid; gap: 8px; }

@@ -1,7 +1,8 @@
 import { bookAndPlay, sendCommand } from '../commands.js';
 import { db, onValue, ref, signIn } from '../firebase.js';
+import { ROOM_DAYS } from '../limits.js';
 import { Queue } from '../queue.js';
-import { getRoom } from '../room.js';
+import { getRoom, watchRoom } from '../room.js';
 import { roomFromPath } from '../room-code.js';
 import { mountBooking } from './booking.js';
 import { showApp, showNotice, showStartError, showStatus } from './notice.js';
@@ -18,7 +19,8 @@ async function start() {
   if (!room) return showNotice('รหัสห้องไม่ถูกต้อง', 'สแกน QR ที่จอหลักอีกครั้ง');
 
   const uid = await signIn();
-  if (!(await getRoom(room))) return showNotice(`ไม่พบห้อง ${room}`, 'ห้องอาจถูกลบแล้ว สแกน QR ที่จอหลักอีกครั้ง');
+  const meta = await getRoom(room);
+  if (!meta) return showNotice(`ไม่พบห้อง ${room}`, `ห้องถูกลบหรือเปิดมาเกิน ${ROOM_DAYS} วัน สแกน QR ที่จอหลักอีกครั้ง`);
 
   $('room-code').textContent = room;
   document.title = `รีโมทห้อง ${room} · ร้องคาราโอเกะ`;
@@ -93,6 +95,7 @@ async function start() {
   onValue(ref(db, `rooms/${room}/screen`), (snap) => { hasScreen = snap.exists(); draw(); });
   onValue(ref(db, '.info/connected'), (snap) => { online = snap.val(); draw(); });
   await queue.open();
+  watchRoom(room, meta, () => location.reload());
   drawList();
   showApp();
 }

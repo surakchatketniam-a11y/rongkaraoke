@@ -1,4 +1,5 @@
 import { signIn } from '../firebase.js';
+import { ROOM_DAYS } from '../limits.js';
 import { createRoom, getRoom } from '../room.js';
 import { parseRoomCode } from '../room-code.js';
 
@@ -30,7 +31,7 @@ $('join').addEventListener('submit', (event) => {
     const code = parseRoomCode($('code').value);
     if (!code) throw problem('รหัสห้องมี 6 ตัว ไม่มีเลข 0 กับ 1 และไม่มีตัว O กับ I');
     await signIn();
-    if (!(await getRoom(code))) throw problem(`ไม่พบห้อง ${code} ตรวจรหัสอีกครั้ง`);
+    if (!(await getRoom(code))) throw problem(`ไม่พบห้อง ${code} ตรวจรหัสอีกครั้ง ห้องใช้ได้ ${ROOM_DAYS} วัน`);
     return `/r/${code}${page}`;
   });
 });
