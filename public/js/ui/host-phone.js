@@ -27,6 +27,7 @@ export function mountHostPhone(room, isHost, attempt) {
     $('host-qr-code').replaceChildren(qrSvg(link, 'QR สำหรับมือถือเจ้าของห้อง'));
     $('host-qr').hidden = false;
     $('add-phone').textContent = 'ปิด QR';
+    $('host-qr').scrollIntoView({ block: 'nearest' }); // จอเตี้ย แผงคิวจะตัด QR ทำให้สแกนไม่ได้
     timer = setTimeout(close, KEY_LASTS);
   }
 
