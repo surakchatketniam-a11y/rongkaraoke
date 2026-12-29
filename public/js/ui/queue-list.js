@@ -1,6 +1,6 @@
 import { actionButton, el } from './dom.js';
 
-function row(item, index, count) {
+function row(item, index, count, guest) {
   const li = el('li');
   li.dataset.id = item.id;
   const text = el('div', 'song-text');
@@ -17,16 +17,17 @@ function row(item, index, count) {
   const down = actionButton('↓', 'down', `เลื่อน ${item.title} ลง`);
   up.disabled = index === 0;
   down.disabled = index === count - 1;
-  actions.append(
-    up, down,
-    actionButton('เล่นเลย', 'play', `เล่น ${item.title} เลย`),
-    actionButton('ลบ', 'remove', `ลบ ${item.title} ออกจากคิว`),
-  );
+  const remove = actionButton('ลบ', 'remove', `ลบ ${item.title} ออกจากคิว`);
+  if (!guest) actions.append(up, down, actionButton('เล่นเลย', 'play', `เล่น ${item.title} เลย`), remove);
+  else if (item.addedBy === guest) actions.append(remove);
   li.append(text, actions);
   return li;
 }
 
-/** แสดงคิวและส่งปุ่มที่กดไปที่ onAction(action, id, index) */
+/**
+ * แสดงคิวและส่งปุ่มที่กดไปที่ onAction(action, id, index)
+ * คืน draw(list, guest) โดย guest คือ uid ของคนทั่วไปในห้องที่ล็อก ซึ่งลบได้เฉพาะเพลงของตัวเอง
+ */
 export function mountQueueList(container, onAction) {
   container.addEventListener('click', (event) => {
     const button = event.target.closest('button[data-action]');
@@ -35,11 +36,11 @@ export function mountQueueList(container, onAction) {
     onAction(button.dataset.action, li.dataset.id, [...container.children].indexOf(li));
   });
 
-  return (list) => {
+  return (list, guest) => {
     // จำปุ่มที่โฟกัสอยู่ เพราะการวาดใหม่จะทำให้โฟกัสหลุด
     const focused = container.contains(document.activeElement) ? document.activeElement : null;
     const key = focused && { id: focused.closest('li').dataset.id, action: focused.dataset.action };
-    container.replaceChildren(...list.map((item, index) => row(item, index, list.length)));
+    container.replaceChildren(...list.map((item, index) => row(item, index, list.length, guest)));
     if (key) container.querySelector(`li[data-id="${key.id}"] [data-action="${key.action}"]`)?.focus();
   };
 }

@@ -25,6 +25,7 @@ try {
   if (expired.length && args.includes('--delete')) {
     writeFileSync(file, JSON.stringify(Object.fromEntries(expired.flatMap(([code, room]) => [
       [`rooms/${code}`, null],
+      [`hostKeys/${code}`, null],
       [`created/${Math.floor((room.meta?.createdAt ?? 0) / DAY)}/rooms/${code}`, null],
     ]))));
     firebase('database:update', '/', file, '--force');

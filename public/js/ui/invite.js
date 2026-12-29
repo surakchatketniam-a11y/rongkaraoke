@@ -4,7 +4,7 @@ import qrcode from '../../vendor/qrcode.js';
 const QUIET = 4;
 const SVG = 'http://www.w3.org/2000/svg';
 
-export function qrSvg(text) {
+export function qrSvg(text, label = 'QR สำหรับจองเพลงจากมือถือ') {
   const code = qrcode(0, 'M');
   code.addData(text);
   code.make();
@@ -19,7 +19,7 @@ export function qrSvg(text) {
   svg.setAttribute('viewBox', `0 0 ${count + QUIET * 2} ${count + QUIET * 2}`);
   svg.setAttribute('shape-rendering', 'crispEdges');
   svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', 'QR สำหรับจองเพลงจากมือถือ');
+  svg.setAttribute('aria-label', label);
   const shape = document.createElementNS(SVG, 'path');
   shape.setAttribute('d', path);
   svg.append(shape);

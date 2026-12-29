@@ -10,6 +10,8 @@ import { ScreenLease } from '../sync.js';
 import { mountBooking } from './booking.js';
 import { mountControls } from './controls.js';
 import { mountRoomEnd } from './room-end.js';
+import { mountHostPhone } from './host-phone.js';
+import { mountRoomLock } from './room-lock.js';
 import { mountInvite } from './invite.js';
 import { setLastingStatus, showApp, showNotice, showStartError, showStatus } from './notice.js';
 import { mountQueueList } from './queue-list.js';
@@ -91,6 +93,8 @@ async function start() {
   mountControls(playback, player);
   mountInvite(room, showStatus);
   mountRoomEnd(room, meta, uid === meta.hostUid, attempt);
+  mountRoomLock(room, uid === meta.hostUid, attempt);
+  mountHostPhone(room, uid === meta.hostUid, attempt);
 
   let stopListening = null;
   lease.addEventListener('gained', async () => {

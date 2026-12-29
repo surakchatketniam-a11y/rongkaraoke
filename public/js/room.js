@@ -1,5 +1,5 @@
 import {
-  db, get, isDenied, onValue, ref, serverNow, serverTimestamp, update,
+  db, get, isDenied, onValue, ref, serverNow, serverTimestamp, set, update,
 } from './firebase.js';
 import { DAY, ROOM_DELETED_AFTER, ROOM_OPEN_FOR } from './limits.js';
 import { makeRoomCode } from './room-code.js';
@@ -8,14 +8,14 @@ import { makeRoomCode } from './room-code.js';
 const LOOK_BACK = 30;
 const dayOf = (time) => Math.floor(time / DAY);
 
-/** สร้างห้องใหม่และคืนรหัส ถ้ารหัสซ้ำจะสุ่มใหม่ */
+/** สร้างห้องใหม่แบบล็อกไว้และคืนรหัส ถ้ารหัสซ้ำจะสุ่มใหม่ */
 export async function createRoom(uid) {
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const code = makeRoomCode();
     const day = dayOf(serverNow());
     try {
       await update(ref(db), {
-        [`rooms/${code}/meta`]: { hostUid: uid, locked: false, createdAt: serverTimestamp() },
+        [`rooms/${code}/meta`]: { hostUid: uid, locked: true, createdAt: serverTimestamp() },
         [`created/${day}/day`]: day,
         [`created/${day}/rooms/${code}`]: true,
       });
@@ -45,7 +45,15 @@ export function watchRoom(code, meta, onGone) {
   return () => { clearTimeout(timer); stop(); };
 }
 
-const remove = (code, day) => update(ref(db), { [`rooms/${code}`]: null, [`created/${day}/rooms/${code}`]: null });
+const lockRef = (code) => ref(db, `rooms/${code}/meta/locked`);
+
+/** ห้องล็อก: เฉพาะเจ้าของห้อง จอหลัก และมือถือใน managers.js ที่ข้ามเพลง ย้ายคิว หรือลบเพลงของคนอื่นได้ */
+export const setLock = (code, locked) => set(lockRef(code), locked);
+export const watchLock = (code, onChange) => onValue(lockRef(code), (snap) => onChange(snap.val() === true), () => {});
+
+const remove = (code, day) => update(ref(db), {
+  [`rooms/${code}`]: null, [`hostKeys/${code}`]: null, [`created/${day}/rooms/${code}`]: null,
+});
 
 export const deleteRoom = (code, meta) => remove(code, dayOf(meta.createdAt));
 

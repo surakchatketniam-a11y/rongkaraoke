@@ -22,6 +22,17 @@
       }
     },
 
+    // รหัสลับใน QR ที่ให้สิทธิ์มือถือเจ้าของห้อง ค่าคือเวลาที่สร้าง อ่านไม่ได้เลย ต้องรู้รหัสเอง ใช้ได้ครั้งเดียวใน 5 นาที
+    "hostKeys": {
+      "$room": {
+        ".write": "auth != null && !newData.exists() && (root.child('rooms').child($room).child('meta/hostUid').val() === auth.uid || !newData.parent().parent().child('rooms').child($room).exists())",
+        "$key": {
+          ".write": "auth != null && (!newData.exists() || (!data.exists() && root.child('rooms').child($room).child('meta/hostUid').val() === auth.uid))",
+          ".validate": "$key.matches(/^[A-Za-z0-9_-]{22,64}$/) && newData.val() === now"
+        }
+      }
+    },
+
     "rooms": {
       "$room": {
         // ใครมีรหัสห้องก็อ่านห้องนั้นได้ แต่ไล่ดูรายชื่อห้องทั้งหมดไม่ได้
@@ -31,14 +42,26 @@
         // ระดับห้อง: ลบทั้งห้องได้อย่างเดียว โดยเจ้าของห้อง หรือใครก็ได้เมื่อห้องหมดอายุ
         ".write": "auth != null && !newData.exists() && (!data.exists() || data.child('meta/hostUid').val() === auth.uid || data.child('meta/createdAt').val() < now - 691200000)",
 
-        // ข้อมูลห้อง: สร้างได้ครั้งเดียว แก้ทีหลังไม่ได้
+        // ข้อมูลห้อง: สร้างได้ครั้งเดียว แก้ทีหลังได้เฉพาะ locked โดยเจ้าของห้อง
+        // locked = คนที่ไม่ใช่เจ้าของห้อง จอหลัก หรือมือถือใน managers ข้ามเพลง ย้ายคิว หรือลบเพลงของคนอื่นไม่ได้
         "meta": {
           ".write": "auth != null && !data.exists() && newData.exists() && $room.matches(/^[A-HJ-NP-Z2-9]{6}$/)",
           ".validate": "newData.hasChildren(['hostUid', 'locked', 'createdAt'])",
           "hostUid": { ".validate": "newData.val() === auth.uid" },
-          "locked": { ".validate": "newData.val() === false" },
+          "locked": {
+            ".write": "auth != null && newData.exists() && data.parent().child('hostUid').val() === auth.uid",
+            ".validate": "newData.isBoolean()"
+          },
           "createdAt": { ".validate": "newData.val() === now" },
           "$other": { ".validate": false }
+        },
+
+        // มือถือที่ได้สิทธิ์ข้าม ย้าย และลบเหมือนเจ้าของห้อง ค่าคือรหัสจาก QR ซึ่งต้องลบจาก hostKeys ในการเขียนครั้งเดียวกัน
+        "managers": {
+          "$uid": {
+            ".write": "auth != null && (newData.exists() ? $uid === auth.uid && newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{22,64}$/) && root.child('hostKeys').child($room).child(newData.val()).val() > now - 300000 && !newData.parent().parent().parent().parent().child('hostKeys').child($room).child(newData.val()).exists() : ($uid === auth.uid || root.child('rooms').child($room).child('meta/hostUid').val() === auth.uid))",
+            ".validate": "newData.isString()"
+          }
         },
 
         // จอหลักตัวจริง: จองได้เมื่อว่าง เป็นของตัวเอง เงียบเกิน 30 วินาที หรือเป็นเจ้าของห้อง
@@ -70,11 +93,11 @@
           "$other": { ".validate": false }
         },
 
-        // คิว: ทุกคนในห้องจอง ย้าย และลบได้เท่ากัน แต่แก้ได้เฉพาะ order
+        // คิว: ทุกคนจองได้ แก้ได้เฉพาะ order ถ้าห้องล็อก คนทั่วไปลบได้เฉพาะเพลงที่ตัวเองจอง และย้ายไม่ได้
         "queue": {
           ".indexOn": ["order"],
           "$itemId": {
-            ".write": "auth != null && root.child('rooms').child($room).child('meta').exists()",
+            ".write": "auth != null && root.child('rooms').child($room).child('meta').exists() && (root.child('rooms').child($room).child('meta/locked').val() !== true || root.child('rooms').child($room).child('meta/hostUid').val() === auth.uid || root.child('rooms').child($room).child('screen/uid').val() === auth.uid || root.child('rooms').child($room).child('managers').child(auth.uid).exists() || !data.exists() || (!newData.exists() && data.child('addedBy').val() === auth.uid))",
             ".validate": "newData.hasChildren(['videoId', 'title', 'order', 'addedBy'])",
             "videoId": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{11}$/) && (!data.parent().exists() || newData.val() === data.val())" },
             "title": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200 && (!data.parent().exists() || newData.val() === data.val())" },
@@ -87,12 +110,12 @@
           }
         },
 
-        // คำสั่งจากรีโมท: ทุกคนส่งได้เมื่อมีจอหลัก แก้ไม่ได้ จอหลักเท่านั้นที่ลบ
+        // คำสั่งจากรีโมท: ส่งได้เมื่อมีจอหลัก แก้ไม่ได้ จอหลักเท่านั้นที่ลบ ถ้าห้องล็อก คนทั่วไปส่งได้แค่ play, pause, volume
         "commands": {
           "$cmdId": {
             ".write": "auth != null && (newData.exists() ? (!data.exists() && root.child('rooms').child($room).child('screen').exists()) : root.child('rooms').child($room).child('screen/uid').val() === auth.uid)",
             ".validate": "newData.hasChildren(['type', 'by', 'at']) && (newData.child('type').val().matches(/^(play|pause|stop|replay)$/) ? !newData.hasChild('value') : newData.hasChild('value'))",
-            "type": { ".validate": "newData.isString() && newData.val().matches(/^(play|pause|stop|replay|skip|playNow|seek|volume)$/)" },
+            "type": { ".validate": "newData.isString() && newData.val().matches(/^(play|pause|stop|replay|skip|playNow|seek|volume)$/) && (root.child('rooms').child($room).child('meta/locked').val() !== true || root.child('rooms').child($room).child('meta/hostUid').val() === auth.uid || root.child('rooms').child($room).child('screen/uid').val() === auth.uid || root.child('rooms').child($room).child('managers').child(auth.uid).exists() || newData.val().matches(/^(play|pause|volume)$/))" },
             // skip = itemId ของเพลงที่ผู้กดเห็นอยู่, playNow = itemId ในคิว, seek = วินาที, volume = 0-100
             "value": { ".validate": "newData.parent().child('type').val().matches(/^(skip|playNow)$/) ? (newData.isString() && newData.val().length > 0 && newData.val().length <= 64) : (newData.isNumber() && newData.val() >= 0 && newData.val() <= (newData.parent().child('type').val() === 'volume' ? 100 : 86400))" },
             "by": { ".validate": "newData.val() === auth.uid" },
