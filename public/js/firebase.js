@@ -1,7 +1,7 @@
 // จุดเดียวที่โหลด Firebase SDK ไฟล์อื่นนำเข้าฟังก์ชันจากที่นี่
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import {
-  connectAuthEmulator, getAuth, signInAnonymously,
+  connectAuthEmulator, getAuth, signInAnonymously, signOut,
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import {
   connectDatabaseEmulator, getDatabase, goOffline, goOnline, onValue, ref,
@@ -36,9 +36,23 @@ onValue(ref(db, '.info/connected'), (snap) => {
 /** เวลาเซิร์ฟเวอร์โดยประมาณ (มิลลิวินาที) */
 export const serverNow = () => Date.now() + clockOffset;
 
+// เซิร์ฟเวอร์ไม่รับล็อกอินนี้แล้ว เช่น บัญชีถูกลบ หรือเปิด emulator ใหม่
+const DEAD_LOGIN = ['auth/invalid-refresh-token', 'auth/invalid-user-token', 'auth/user-token-expired'];
+
+/** ออกจากล็อกอินที่จำไว้ถ้าใช้ไม่ได้แล้ว ไม่อย่างนั้นฐานข้อมูลจะรอ token ไม่สิ้นสุด */
+async function dropDeadLogin() {
+  try {
+    await auth.currentUser?.getIdToken(); // เรียกเครือข่ายเฉพาะเมื่อ token หมดอายุ
+  } catch (error) {
+    if (!DEAD_LOGIN.includes(error.code)) throw error;
+    await signOut(auth); // ต้องออกก่อน signInAnonymously จึงจะสร้างผู้ใช้ใหม่
+  }
+}
+
 /** ล็อกอินนิรนามและคืน uid */
 export async function signIn() {
   await auth.authStateReady();
+  await dropDeadLogin();
   const user = auth.currentUser ?? (await signInAnonymously(auth)).user;
   return user.uid;
 }
