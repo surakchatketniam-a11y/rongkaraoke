@@ -26,10 +26,23 @@ export function qrSvg(text, label = 'QR สำหรับจองเพลง�
   return svg;
 }
 
-/** ใส่ QR ในทุกจุดที่มี data-qr และทำให้ปุ่มคัดลอกลิงก์ทำงาน */
-export function mountInvite(room, onStatus) {
+/** ปุ่มเปิดปิด คืนสถานะไว้ใน aria-expanded */
+function mountToggle(button, onToggle = () => {}) {
+  button.addEventListener('click', () => {
+    const open = button.getAttribute('aria-expanded') !== 'true';
+    button.setAttribute('aria-expanded', String(open));
+    onToggle(open);
+  });
+}
+
+/** ใส่ QR ในทุกจุดที่มี data-qr และทำให้ปุ่มในหัวแผงจองทำงาน ปุ่มตั้งค่ามีเฉพาะเจ้าของห้อง */
+export function mountInvite(room, isHost, onStatus) {
   const link = `${location.origin}/r/${room}/remote`;
   document.querySelectorAll('[data-qr]').forEach((box) => box.replaceChildren(qrSvg(link)));
+  mountToggle(document.getElementById('zoom-qr'));
+  const settings = document.getElementById('open-settings');
+  settings.hidden = !isHost;
+  mountToggle(settings, (open) => { document.getElementById('settings').hidden = !open; });
   document.getElementById('copy-link').addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(link);

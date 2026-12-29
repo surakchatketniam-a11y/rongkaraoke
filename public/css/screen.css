@@ -35,14 +35,22 @@
 
 /* โต๊ะจองเพลง */
 .desk { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 2fr) minmax(0, 3fr) auto; }
-.desk-head { display: flex; gap: 14px; align-items: center; padding: 32px 20px 10px; background: var(--awning); }
+.desk-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 28px 20px 6px; background: var(--awning); }
 .qr { flex: none; width: 8rem; background: var(--white); }
 .qr svg { display: block; width: 100%; }
-.desk .qr { border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; }
+.desk .qr { padding: 0; border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; }
+/* QR เล็กเพื่อให้พื้นที่คิว กดขยายเมื่อต้องสแกนจากไกล */
+#zoom-qr { width: 5rem; cursor: pointer; }
+#zoom-qr[aria-expanded='true'] { width: min(100%, 13rem); }
+#zoom-qr[aria-expanded='true'] + .invite p { white-space: normal; }
 .empty .qr { width: min(38vh, 60%); border-radius: 12px; overflow: hidden; color: #000; }
-.invite { min-width: 0; line-height: 1.4; }
-.invite strong { font-size: 1.375rem; letter-spacing: .04em; }
-.invite .button { min-height: 36px; margin-top: 4px; padding: 0 12px; font-size: .875rem; }
+.invite { flex: 1; min-width: 0; line-height: 1.3; }
+.invite .brand { line-height: 1.35; }
+.invite p { font-size: .9375rem; white-space: nowrap; }
+.invite strong { font-size: 1.25rem; letter-spacing: .04em; }
+.invite-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.invite .button { min-height: 32px; padding: 0 10px; font-size: .8125rem; }
+.settings { flex: 1 0 100%; border-top: 1px solid var(--paper-line); }
 .queue, .book { min-height: 0; overflow-y: auto; padding: 8px 20px; }
 .book { display: flex; flex-direction: column; gap: 8px; border-top: 2px solid var(--ink); }
 .host-phone { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 0 6px; }

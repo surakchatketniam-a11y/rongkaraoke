@@ -91,7 +91,7 @@ async function start() {
   });
   $('unblock').addEventListener('click', () => { $('unblock').hidden = true; player.play(); });
   mountControls(playback, player);
-  mountInvite(room, showStatus);
+  mountInvite(room, uid === meta.hostUid, showStatus);
   mountRoomEnd(room, meta, uid === meta.hostUid, attempt);
   mountRoomLock(room, uid === meta.hostUid, attempt);
   mountHostPhone(room, uid === meta.hostUid, attempt);

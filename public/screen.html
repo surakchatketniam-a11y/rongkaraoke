@@ -71,26 +71,30 @@
 
     <aside class="desk" aria-label="จองเพลง">
       <header class="desk-head">
-        <div class="qr" data-qr></div>
+        <button id="zoom-qr" class="qr" type="button" data-qr title="กดเพื่อขยายหรือย่อ QR" aria-expanded="false"></button>
         <div class="invite">
           <a href="/" class="brand">ร้องคาราโอเกะ</a>
-          <p>สแกนเพื่อจองเพลงจากมือถือ</p>
-          <p>ห้อง <strong id="room-code"></strong></p>
-          <button id="copy-link" class="button" type="button">คัดลอกลิงก์</button>
+          <p>สแกนจองเพลง ห้อง <strong id="room-code"></strong></p>
+          <div class="invite-actions">
+            <button id="copy-link" class="button" type="button">คัดลอกลิงก์</button>
+            <button id="open-settings" class="button" type="button" aria-controls="settings" aria-expanded="false" hidden>ตั้งค่าห้อง</button>
+          </div>
+        </div>
+        <div id="settings" class="settings" hidden>
+          <label id="lock-row" class="check" hidden><input id="lock" type="checkbox"> กันคนอื่นข้ามเพลง หรือลบเพลงของกัน</label>
+          <div id="host-phone" class="host-phone" hidden>
+            <button id="add-phone" class="button" type="button">เพิ่มมือถือเจ้าของห้อง</button>
+            <button id="remove-phones" class="button" type="button" hidden></button>
+            <div id="host-qr" class="host-qr" hidden>
+              <div id="host-qr-code" class="qr"></div>
+              <p><strong>เฉพาะเจ้าของห้องสแกน</strong><br>มือถือที่สแกนจะข้ามและลบเพลงได้ ใช้ได้ครั้งเดียวภายใน 5 นาที</p>
+            </div>
+          </div>
         </div>
       </header>
 
       <section class="queue" aria-labelledby="queue-heading">
         <h2 id="queue-heading">คิว <span id="queue-count"></span></h2>
-        <label id="lock-row" class="check" hidden><input id="lock" type="checkbox"> กันคนอื่นข้ามเพลง หรือลบเพลงของกัน</label>
-        <div id="host-phone" class="host-phone" hidden>
-          <button id="add-phone" class="button" type="button">เพิ่มมือถือเจ้าของห้อง</button>
-          <button id="remove-phones" class="button" type="button" hidden></button>
-          <div id="host-qr" class="host-qr" hidden>
-            <div id="host-qr-code" class="qr"></div>
-            <p><strong>เฉพาะเจ้าของห้องสแกน</strong><br>มือถือที่สแกนจะข้ามและลบเพลงได้ ใช้ได้ครั้งเดียวภายใน 5 นาที</p>
-          </div>
-        </div>
         <ol id="queue"></ol>
         <p id="queue-empty" class="hint">ยังไม่มีเพลงรอ</p>
       </section>
